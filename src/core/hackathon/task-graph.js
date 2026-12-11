@@ -32,27 +32,49 @@ export class TaskContract {
     createdAt = null,
     updatedAt = null,
   } = {}) {
+    /** @type {string} */
     this.taskId = taskId;
+    /** @type {number} */
     this.version = version;
+    /** @type {string} */
     this.title = title;
+    /** @type {string} */
     this.objective = objective;
+    /** @type {string|null} */
     this.assignedWorkerId = assignedWorkerId;
+    /** @type {string[]} */
     this.requiredCapabilities = requiredCapabilities;
+    /** @type {Object} */
     this.inputs = inputs;
+    /** @type {Object} */
     this.expectedOutputs = expectedOutputs;
+    /** @type {string[]} */
     this.filesOwned = filesOwned;
+    /** @type {string[]} */
     this.dependencies = dependencies;
+    /** @type {string[]} */
     this.interfaceContracts = interfaceContracts;
+    /** @type {string[]} */
     this.acceptanceCriteria = acceptanceCriteria;
+    /** @type {string[]} */
     this.requiredTests = requiredTests;
+    /** @type {string[]} */
     this.securityRestrictions = securityRestrictions;
+    /** @type {string} */
     this.priority = priority;
+    /** @type {Object} */
     this.retryPolicy = retryPolicy;
+    /** @type {string} */
     this.state = state;
+    /** @type {number} */
     this.progress = progress;
+    /** @type {Array} */
     this.evidence = evidence;
+    /** @type {string|null} */
     this.leaseId = leaseId;
+    /** @type {string|null} */
     this.createdAt = createdAt || new Date().toISOString();
+    /** @type {string|null} */
     this.updatedAt = updatedAt || this.createdAt;
   }
 

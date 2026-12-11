@@ -55,7 +55,19 @@ const WORKER_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
 const SESSION_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
 const TASK_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
 
-/** Create a new Hackathon session owned by `leaderId`. */
+/**
+ * Create a new Hackathon session owned by `leaderId`.
+ * @param {string} leaderId - session leader id
+ * @param {string} projectIdea - project idea description
+ * @param {string} projectRoot - project root directory
+ * @param {string|null} [sessionId] - optional session id
+ * @param {Object|null} [timeBudget] - time budget config
+ * @param {number} [timeBudget.totalDurationHours] - total duration hours
+ * @param {number} [timeBudget.elapsedHours] - elapsed hours
+ * @param {number} [timeBudget.teammateCount] - teammate count
+ * @param {number} [timeBudget.reserveFraction] - reserve fraction
+ * @returns {Object} session record
+ */
 export function createSession({
   leaderId,
   projectIdea,
@@ -63,6 +75,8 @@ export function createSession({
   sessionId = null,
   timeBudget = null,
 } = {}) {
+  /** @type {{ leaderId: string, projectIdea: string, projectRoot: string, sessionId?: string | null, timeBudget?: { totalDurationHours?: number, elapsedHours?: number, teammateCount?: number, reserveFraction?: number } | null }} */
+  const opts = { leaderId, projectIdea, projectRoot, sessionId, timeBudget };
   if (!leaderId || typeof leaderId !== "string") {
     throw new Error("session requires a leaderId");
   }
@@ -152,6 +166,13 @@ export function validateSession(session) {
 }
 
 /** Worker record. */
+/**
+ * Create a worker record.
+ * @param {string} workerId - worker id
+ * @param {string|null} [invitationToken] - invitation token
+ * @param {string[]} [capabilities] - worker capabilities
+ * @returns {Object} worker record
+ */
 export function createWorkerRecord({ workerId, invitationToken, capabilities = [] } = {}) {
   if (!WORKER_ID_RE.test(workerId)) throw new Error("invalid workerId");
   return {
@@ -171,7 +192,27 @@ export function createWorkerRecord({ workerId, invitationToken, capabilities = [
   };
 }
 
-/** Task record. */
+/**
+ * Task record.
+ * @param {string} taskId - task id
+ * @param {string} title - task title
+ * @param {string} objective - task objective
+ * @param {string|null} [assignedWorkerId] - assigned worker id
+ * @param {string[]} [requiredCapabilities] - required capabilities
+ * @param {Object} [inputs] - task inputs
+ * @param {Object} [expectedOutputs] - expected outputs
+ * @param {string[]} [filesOwned] - files owned by this task
+ * @param {string[]} [dependencies] - task dependencies
+ * @param {string[]} [interfaceContracts] - interface contracts
+ * @param {string[]} [acceptanceCriteria] - acceptance criteria
+ * @param {string[]} [requiredTests] - required tests
+ * @param {string[]} [securityRestrictions] - security restrictions
+ * @param {string} [priority] - task priority
+ * @param {Object} [retryPolicy] - retry policy
+ * @param {number} [retryPolicy.maxRetries] - max retries
+ * @param {number} [retryPolicy.backoffMs] - backoff ms
+ * @returns {Object} task record
+ */
 export function createTaskRecord({
   taskId,
   title,
@@ -235,7 +276,19 @@ export function createLeaseRecord({ leaseId, taskId, workerId, expiresAt } = {})
   };
 }
 
-/** Integration risk record. */
+/**
+ * Integration risk record.
+ * @param {string} riskId - risk id
+ * @param {string} severity - risk severity
+ * @param {string} description - risk description
+ * @param {Array} [evidence] - evidence array
+ * @param {string[]} [affectedWorkers] - affected worker ids
+ * @param {string[]} [affectedTasks] - affected task ids
+ * @param {string[]} [affectedContracts] - affected contract ids
+ * @param {string} [status] - risk status
+ * @param {string|null} [recommendedAction] - recommended action
+ * @returns {Object} risk record
+ */
 export function createRiskRecord({
   riskId,
   severity,
@@ -283,6 +336,13 @@ export function loadSession(stateDir, sessionId) {
 }
 
 /** Generate a short-lived invitation token for a worker. */
+/**
+ * Generate a short-lived invitation token for a worker.
+ * @param {string} sessionId - session id
+ * @param {string} workerId - worker id
+ * @param {number} [ttlMs=1800000] - token TTL in ms
+ * @returns {string} invitation token hash
+ */
 export function createInvitationToken({ sessionId, workerId, ttlMs = 30 * 60 * 1000 } = {}) {
   if (!sessionId || !workerId) throw new Error("sessionId and workerId required");
   const payload = { sessionId, workerId, iat: Date.now(), exp: Date.now() + ttlMs };

@@ -60,13 +60,21 @@ export class HackathonEvent {
     payload = {},
     timestamp = null,
   } = {}) {
+    /** @type {string|null} */
     this.eventId = eventId || `ev-${Date.now().toString(36)}-${crypto.randomBytes(4).toString("hex")}`;
+    /** @type {string|null} */
     this.sessionId = sessionId;
+    /** @type {string|null} */
     this.workerId = workerId;
+    /** @type {string|null} */
     this.taskId = taskId;
+    /** @type {number} */
     this.sequence = sequence;
+    /** @type {string|null} */
     this.type = type;
+    /** @type {Object} */
     this.payload = payload;
+    /** @type {string|null} */
     this.timestamp = timestamp || new Date().toISOString();
   }
 
@@ -117,6 +125,16 @@ export function validateEvent(event) {
 }
 
 /** Create a new event with validation. */
+/**
+ * Create a new event with validation.
+ * @param {string} sessionId - session id
+ * @param {string|null} [workerId] - worker id
+ * @param {string|null} [taskId] - task id
+ * @param {number} [sequence=0] - event sequence number
+ * @param {string} type - event type
+ * @param {Object} [payload] - event payload
+ * @returns {HackathonEvent} validated event
+ */
 export function createEvent({ sessionId, workerId = null, taskId = null, sequence = 0, type, payload = {} } = {}) {
   const event = new HackathonEvent({ sessionId, workerId, taskId, sequence, type, payload });
   validateEvent(event);
