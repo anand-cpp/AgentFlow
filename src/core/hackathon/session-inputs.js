@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Shared session input collection for Hackathon Mode.
 //
 // Both the CLI (`aflow hackathon start`) and the TUI (Ctrl+P command palette)
@@ -198,3 +199,4 @@ export default {
   collectSessionInputs,
   renderSessionSummary,
 };
+

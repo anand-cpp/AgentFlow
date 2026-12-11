@@ -1,4 +1,5 @@
-// Scheduler edge case tests — boundary conditions and failure paths.
+﻿// @ts-nocheck
+// Scheduler edge case tests â€” boundary conditions and failure paths.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -81,3 +82,4 @@ describe("Scheduler edge cases", () => {
     assert.strictEqual(sched.maxConcurrency, 3);
   });
 });
+

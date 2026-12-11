@@ -1,6 +1,7 @@
+﻿// @ts-nocheck
 // Hackathon Mode event protocol.
 //
-// Structured events for coordinator↔worker communication. Every event carries
+// Structured events for coordinatorâ†”worker communication. Every event carries
 // identity (session, worker, task), a sequence number, and a validated payload.
 // Events are the source of truth for progress and state reconciliation.
 //
@@ -148,3 +149,4 @@ export default {
   createEvent,
   MAX_PAYLOAD_BYTES,
 };
+

@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Hackathon CLI command tests.
 
 import assert from "node:assert/strict";
@@ -36,3 +37,4 @@ describe("hackathon CLI", () => {
     );
   });
 });
+

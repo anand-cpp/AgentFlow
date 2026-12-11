@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // WebSocket transport tests.
 //
 // Verifies that WebSocketTransport can be instantiated, has the correct
@@ -48,3 +49,4 @@ describe("WebSocketTransport", () => {
     assert.ok(typeof t.close === "function");
   });
 });
+

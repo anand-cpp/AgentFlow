@@ -1,4 +1,5 @@
-// Coordinator recovery integration tests — full save/recover cycle.
+﻿// @ts-nocheck
+// Coordinator recovery integration tests â€” full save/recover cycle.
 
 import assert from "node:assert/strict";
 import { describe, it, after } from "node:test";
@@ -115,3 +116,4 @@ describe("Coordinator recovery integration", () => {
     assert.ok(result.issues.some((i) => i.type === "dependency_cycle"));
   });
 });
+

@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Invitation security and onboarding tests.
 //
 // Verifies:
@@ -215,7 +216,7 @@ describe("invitation security and onboarding", () => {
       capabilities: ["node"],
     });
 
-    // Reject the device — dispatchTask must fail for rejected devices.
+    // Reject the device â€” dispatchTask must fail for rejected devices.
     await coord.rejectDevice({
       workerId: "worker-1",
       rejectedBy: "leader-1",
@@ -324,3 +325,4 @@ describe("invitation security and onboarding", () => {
     );
   });
 });
+

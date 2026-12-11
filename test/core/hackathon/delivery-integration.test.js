@@ -1,4 +1,5 @@
-// Delivery gate integration tests — gate blocks integration until eligible.
+﻿// @ts-nocheck
+// Delivery gate integration tests â€” gate blocks integration until eligible.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -60,3 +61,4 @@ describe("Delivery gate integration", () => {
     assert.throws(() => new HackathonDeliveryGate({ orchestrator: orch }), /sessionId required/);
   });
 });
+

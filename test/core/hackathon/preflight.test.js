@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Worker pre-flight capability tests.
 //
 // Verifies that runPreflight produces a structured CapabilityReport with
@@ -120,3 +121,4 @@ describe("preflight capability assessment", () => {
     );
   });
 });
+

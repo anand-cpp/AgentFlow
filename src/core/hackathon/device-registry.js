@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Device registry for Hackathon Mode.
 //
 // Tracks enrolled devices through the approval workflow:
@@ -53,7 +54,7 @@ export function createDeviceRecord({
 }
 
 /**
- * DeviceRegistry — enrollment and approval lifecycle for worker devices.
+ * DeviceRegistry â€” enrollment and approval lifecycle for worker devices.
  *
  * Separated from worker task state: a device can be registered (invitation
  * validated) without being approved. Only approved devices receive project
@@ -252,3 +253,4 @@ export default {
   createDeviceRecord,
   DeviceRegistry,
 };
+

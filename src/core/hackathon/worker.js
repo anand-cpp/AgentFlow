@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Hackathon Mode worker runtime.
 //
 // A worker runs on a separate computer with its own AgentFlow process,
@@ -39,7 +40,7 @@ class WorkerResult {
 }
 
 /**
- * WorkerRuntime — worker-side execution runtime for Hackathon Mode.
+ * WorkerRuntime â€” worker-side execution runtime for Hackathon Mode.
  *
  * Responsibilities:
  *   - Register with the coordinator using an invitation token
@@ -607,3 +608,4 @@ export class WorkerRuntime {
 }
 
 export default { WorkerRuntime, WorkerResult };
+

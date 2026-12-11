@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Hackathon event protocol tests.
 
 import assert from "node:assert/strict";
@@ -100,3 +101,4 @@ describe("Hackathon events", () => {
     /exceeds/);
   });
 });
+

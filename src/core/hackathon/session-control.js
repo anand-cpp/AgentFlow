@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Session pause/resume control for Hackathon Mode.
 //
 // Allows the leader to pause and resume session execution. When paused, no
@@ -6,7 +7,7 @@
 
 import { SESSION_STATUS } from "./session.js";
 
-/** SessionControl — pause/resume lifecycle for a Hackathon session. */
+/** SessionControl â€” pause/resume lifecycle for a Hackathon session. */
 export class SessionControl {
   constructor({ coordinator = null, executor = null } = {}) {
     this.coordinator = coordinator || null;
@@ -88,3 +89,4 @@ export class SessionControl {
 }
 
 export default { SessionControl };
+

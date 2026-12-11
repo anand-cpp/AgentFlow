@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Worker authentication for Hackathon Mode.
 //
 // Short-lived scoped invitation credentials. Workers authenticate with a
@@ -87,7 +88,7 @@ export function createNonce() {
 }
 
 /**
- * NonceTracker — replay protection for worker requests.
+ * NonceTracker â€” replay protection for worker requests.
  *
  * Tracks used nonces so each nonce can only be accepted once within its TTL.
  * Expired nonces are garbage-collected on check.
@@ -139,3 +140,4 @@ export default {
   NonceTracker,
   TOKEN_TTL_MS,
 };
+

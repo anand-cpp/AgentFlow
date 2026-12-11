@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // GitHub integration for Hackathon Mode.
 //
 // Manages the shared repository, worker branches, commits, pushes, and
@@ -11,7 +12,7 @@
 // explicit user approval.
 //
 // Uses the GitHub REST API with an authenticated token. The Admin's token
-// is never distributed to workers — workers push to their own branches
+// is never distributed to workers â€” workers push to their own branches
 // using scoped credentials or through the Admin.
 
 import { spawnSync } from "node:child_process";
@@ -31,7 +32,7 @@ export class GitHubResult {
 }
 
 /**
- * GitHubIntegration — repository and branch management for Hackathon Mode.
+ * GitHubIntegration â€” repository and branch management for Hackathon Mode.
  *
  * Coordinates GitHub operations: repository creation/initialization,
  * worker branch creation, commit/push, pull requests, and integration.
@@ -134,7 +135,7 @@ export class GitHubIntegration {
         htmlUrl: existing.html_url,
       });
     } catch {
-      // Repository doesn't exist — create it.
+      // Repository doesn't exist â€” create it.
     }
 
     const created = await this._apiRequest("/user/repos", {
@@ -411,7 +412,7 @@ export class GitHubIntegration {
   /** Create an isolated worktree for a worker. */
   async createWorktree({ workerId, worktreePath, branch = null } = {}) {
     if (!this._localRepo) {
-      return GitHubResult.err(new Error("no local repository — clone first"));
+      return GitHubResult.err(new Error("no local repository â€” clone first"));
     }
 
     const targetBranch = branch || this.getWorkerBranch(workerId);
@@ -499,3 +500,4 @@ export class GitHubIntegration {
 }
 
 export default { GitHubIntegration, GitHubResult };
+

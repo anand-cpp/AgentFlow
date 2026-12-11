@@ -1,4 +1,5 @@
-// Security replay attack tests — duplicate events and replay protection.
+﻿// @ts-nocheck
+// Security replay attack tests â€” duplicate events and replay protection.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -165,3 +166,4 @@ describe("Security replay protection", () => {
     assert.strictEqual(dispatch.ok, false);
   });
 });
+

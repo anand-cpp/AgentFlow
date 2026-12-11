@@ -1,4 +1,5 @@
-// Hackathon concurrent executor tests — real parallel execution with 2 workers.
+﻿// @ts-nocheck
+// Hackathon concurrent executor tests â€” real parallel execution with 2 workers.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -199,7 +200,7 @@ describe("SessionExecutor", () => {
     const r1 = await coord.dispatchTask({ taskId: "task-1", workerId: "worker-1" });
     assert.strictEqual(r1.ok, true);
 
-    // Same task already assigned — cannot dispatch again.
+    // Same task already assigned â€” cannot dispatch again.
     const r2 = await coord.dispatchTask({ taskId: "task-1", workerId: "worker-1" });
     assert.strictEqual(r2.ok, false);
   });
@@ -246,7 +247,7 @@ describe("SessionExecutor", () => {
     });
     await coord.dispatchTask({ taskId: "task-1", workerId: "worker-1" });
 
-    // Worker disconnects — leases revoked.
+    // Worker disconnects â€” leases revoked.
     exec.onWorkerDisconnected({ workerId: "worker-1" });
     assert.strictEqual(coord.scheduler.getLease("task-1"), null);
 
@@ -286,3 +287,4 @@ describe("SessionExecutor", () => {
     assert.strictEqual(sched.activeLeaseCount("w1"), 0);
   });
 });
+

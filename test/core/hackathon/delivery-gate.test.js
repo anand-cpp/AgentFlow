@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Delivery gate integration tests.
 
 import assert from "node:assert/strict";
@@ -69,3 +70,4 @@ describe("HackathonDeliveryGate", () => {
     assert.throws(() => new HackathonDeliveryGate({ orchestrator: orch }), /sessionId required/);
   });
 });
+

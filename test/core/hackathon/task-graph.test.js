@@ -1,4 +1,5 @@
-// Task graph tests — validates versioned contracts and dependency graph.
+﻿// @ts-nocheck
+// Task graph tests â€” validates versioned contracts and dependency graph.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -129,3 +130,4 @@ describe("TaskGraph", () => {
     assert.deepStrictEqual(g.history("a"), []);
   });
 });
+

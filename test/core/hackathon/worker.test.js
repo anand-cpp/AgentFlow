@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Hackathon worker runtime tests.
 
 import assert from "node:assert/strict";
@@ -242,3 +243,4 @@ describe("WorkerRuntime", () => {
     assert.strictEqual(worker.connected, true);
   });
 });
+

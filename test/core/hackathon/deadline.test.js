@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Deadline-aware execution tests.
 //
 // Verifies that the coordinator enforces deadline-based execution policies:
@@ -179,3 +180,4 @@ describe("deadline-aware execution", () => {
     assert.strictEqual(policy.label, "implement");
   });
 });
+

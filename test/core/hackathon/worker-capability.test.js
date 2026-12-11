@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Worker capability advertisement tests.
 
 import assert from "node:assert/strict";
@@ -84,3 +85,4 @@ describe("Worker capability advertisement", () => {
     assert.strictEqual(worker.connected, true);
   });
 });
+

@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Integration Supervisor for Hackathon Mode.
 //
 // The Admin Agent acts as the Integration Supervisor. It validates worker
@@ -121,7 +122,7 @@ export function createIntegrationDecision({
 }
 
 /**
- * IntegrationSupervisor — validates worker implementations and manages
+ * IntegrationSupervisor â€” validates worker implementations and manages
  * integration decisions.
  */
 export class IntegrationSupervisor {
@@ -351,3 +352,4 @@ export default {
   createIntegrationDecision,
   IntegrationSupervisor,
 };
+

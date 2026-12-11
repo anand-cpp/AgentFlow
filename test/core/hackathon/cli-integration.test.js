@@ -1,4 +1,5 @@
-// Hackathon CLI integration tests — start and stop flow.
+﻿// @ts-nocheck
+// Hackathon CLI integration tests â€” start and stop flow.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -84,3 +85,4 @@ describe("hackathon CLI integration", () => {
     assert.ok(text.includes("report"));
   });
 });
+

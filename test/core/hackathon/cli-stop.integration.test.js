@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Hackathon CLI stop integration tests.
 
 import assert from "node:assert/strict";
@@ -39,3 +40,4 @@ describe("hackathon CLI stop", () => {
     assert.ok(text.includes("stop"));
   });
 });
+

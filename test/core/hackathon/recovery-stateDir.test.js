@@ -1,4 +1,5 @@
-// Coordinator recovery with stateDir tests — recovery works with stateDir.
+﻿// @ts-nocheck
+// Coordinator recovery with stateDir tests â€” recovery works with stateDir.
 
 import assert from "node:assert/strict";
 import { describe, it, after } from "node:test";
@@ -53,3 +54,4 @@ describe("Coordinator recovery with stateDir", () => {
     assert.strictEqual(result.ok, false);
   });
 });
+

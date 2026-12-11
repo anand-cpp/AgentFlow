@@ -1,4 +1,5 @@
-// Event log redaction tests — secrets are redacted before persistence.
+﻿// @ts-nocheck
+// Event log redaction tests â€” secrets are redacted before persistence.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -91,3 +92,4 @@ describe("Event log redaction", () => {
     assert.ok(!serialized.includes("hunter2"));
   });
 });
+

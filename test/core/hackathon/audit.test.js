@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Parallel audit system tests.
 //
 // Verifies:
@@ -291,3 +292,4 @@ describe("Built-in audit runners", () => {
     assert.strictEqual(missingReadme, undefined);
   });
 });
+

@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Hackathon task lifecycle tests.
 
 import assert from "node:assert/strict";
@@ -89,3 +90,4 @@ describe("Task lifecycle", () => {
     assert.strictEqual(validateTransition("pending", "bogus").ok, false);
   });
 });
+

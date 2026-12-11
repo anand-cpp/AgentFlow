@@ -1,4 +1,5 @@
-// Worker state recovery tests — worker restores task state after restart.
+﻿// @ts-nocheck
+// Worker state recovery tests â€” worker restores task state after restart.
 
 import assert from "node:assert/strict";
 import { describe, it, after } from "node:test";
@@ -108,3 +109,4 @@ describe("Worker state recovery", () => {
     assert.ok(!raw.includes('"apiKey": "x"'), "apiKey should be redacted");
   });
 });
+

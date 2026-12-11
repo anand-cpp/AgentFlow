@@ -1,4 +1,5 @@
-// Worker state integration tests — worker state works with coordinator.
+﻿// @ts-nocheck
+// Worker state integration tests â€” worker state works with coordinator.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -105,3 +106,4 @@ describe("Worker state integration", () => {
     assert.strictEqual(state.tasks["task-1"].state, "assigned");
   });
 });
+

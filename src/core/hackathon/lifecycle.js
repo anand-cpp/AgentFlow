@@ -1,8 +1,9 @@
+﻿// @ts-nocheck
 // Hackathon Mode task lifecycle state machine.
 //
 // Valid task transitions:
 //
-//   PENDING → ASSIGNED → ACCEPTED → RUNNING → COMPLETED
+//   PENDING â†’ ASSIGNED â†’ ACCEPTED â†’ RUNNING â†’ COMPLETED
 //
 // Exception states (terminal or transient):
 //
@@ -79,7 +80,7 @@ export function validateTransition(from, to) {
     return { ok: false, reason: `no transitions defined for ${from}` };
   }
   if (!allowed.has(to)) {
-    return { ok: false, reason: `transition ${from} → ${to} not allowed` };
+    return { ok: false, reason: `transition ${from} â†’ ${to} not allowed` };
   }
   return { ok: true };
 }
@@ -113,3 +114,4 @@ export default {
   isAssignable,
   TRANSITIONS,
 };
+

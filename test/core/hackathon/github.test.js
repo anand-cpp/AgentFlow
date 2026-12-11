@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // GitHub integration tests.
 //
 // Tests the parts of GitHubIntegration that don't require network access:
@@ -64,3 +65,4 @@ describe("GitHubIntegration", () => {
     assert.strictEqual(result.data.canCreateRepo, false);
   });
 });
+

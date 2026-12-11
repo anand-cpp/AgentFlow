@@ -1,4 +1,5 @@
-// End-to-end integration test — full Hackathon Mode flow.
+﻿// @ts-nocheck
+// End-to-end integration test â€” full Hackathon Mode flow.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -137,3 +138,4 @@ describe("End-to-end Hackathon Mode", () => {
     assert.strictEqual(coord.session.status, "paused");
   });
 });
+

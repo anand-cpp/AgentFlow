@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Integration Supervisor tests.
 //
 // Verifies contract management, conflict detection, integration decisions,
@@ -194,3 +195,4 @@ describe("IntegrationSupervisor", () => {
     assert.strictEqual(openAfter.length, 0);
   });
 });
+

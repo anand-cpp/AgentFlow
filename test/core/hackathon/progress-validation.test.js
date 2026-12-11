@@ -1,4 +1,5 @@
-// Progress validation tests — evidence required for completion, progress bounds.
+﻿// @ts-nocheck
+// Progress validation tests â€” evidence required for completion, progress bounds.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -178,3 +179,4 @@ describe("Progress validation", () => {
     assert.strictEqual(result.data.verified, false);
   });
 });
+

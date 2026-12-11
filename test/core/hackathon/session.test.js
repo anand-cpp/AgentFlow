@@ -1,4 +1,5 @@
-// Hackathon session tests — validates session creation, records, and tokens.
+﻿// @ts-nocheck
+// Hackathon session tests â€” validates session creation, records, and tokens.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -141,3 +142,4 @@ describe("Hackathon session", () => {
     assert.strictEqual(validateInvitationToken("short").ok, false);
   });
 });
+

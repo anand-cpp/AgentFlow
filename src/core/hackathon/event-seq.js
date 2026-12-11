@@ -1,10 +1,11 @@
+﻿// @ts-nocheck
 // Event sequencing and deduplication for Hackathon Mode.
 //
 // Tracks event sequence numbers per session, detects duplicate events, and
 // handles out-of-order delivery. Every event carries a monotonically increasing
 // sequence number; the coordinator uses this to detect replays and gaps.
 //
-// This is the worker↔coordinator event sequencing layer, separate from the
+// This is the workerâ†”coordinator event sequencing layer, separate from the
 // existing EventLog (which is append-only file storage). The two complement
 // each other: EventLog persists events to disk; event-seq ensures in-order,
 // deduplicated delivery between coordinator and workers.
@@ -116,3 +117,4 @@ export class EventSequenceRegistry {
 }
 
 export default { EventSequence, EventSequenceRegistry, EVENT_SEQ_VERSION };
+

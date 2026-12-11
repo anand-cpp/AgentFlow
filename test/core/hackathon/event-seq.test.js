@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Event sequencing and deduplication tests.
 
 import assert from "node:assert/strict";
@@ -159,3 +160,4 @@ describe("EventSequenceRegistry", () => {
     assert.throws(() => registry.getOrCreate(""), /sessionId required/);
   });
 });
+

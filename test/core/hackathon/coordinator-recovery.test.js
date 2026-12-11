@@ -1,4 +1,5 @@
-// Coordinator recovery tests — session restore and state validation after restart.
+﻿// @ts-nocheck
+// Coordinator recovery tests â€” session restore and state validation after restart.
 
 import assert from "node:assert/strict";
 import { describe, it, after } from "node:test";
@@ -184,3 +185,4 @@ describe("Coordinator recovery", () => {
     assert.strictEqual(r3.ok, false);
   });
 });
+

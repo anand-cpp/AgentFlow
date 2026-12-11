@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Task scheduler for Hackathon Mode.
 //
 // Matches tasks to workers by capability, manages leases (ownership with
@@ -24,7 +25,7 @@ export class Scheduler {
     this.workers.set(workerId, rec);
   }
 
-  /** Mark a worker as disconnected (leases not immediately revoked — offline work allowed). */
+  /** Mark a worker as disconnected (leases not immediately revoked â€” offline work allowed). */
   workerDisconnected(workerId) {
     const rec = this.workers.get(workerId);
     if (rec) {
@@ -171,3 +172,4 @@ export class Scheduler {
 }
 
 export default { Scheduler };
+

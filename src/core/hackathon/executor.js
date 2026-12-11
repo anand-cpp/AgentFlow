@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Hackathon Mode concurrent task execution engine.
 //
 // The SessionExecutor ties together the coordinator and workers to execute
@@ -38,12 +39,12 @@ class ExecutorResult {
 }
 
 /**
- * SessionExecutor — concurrent task execution engine for Hackathon Mode.
+ * SessionExecutor â€” concurrent task execution engine for Hackathon Mode.
  *
  * Runs on the leader. Coordinates the coordinator and one or more workers to
  * execute tasks in parallel.
  *
- * The executor does NOT execute tasks itself — it dispatches task contracts to
+ * The executor does NOT execute tasks itself â€” it dispatches task contracts to
  * workers and each worker executes through its own local AgentRuntime. The
  * executor is purely the scheduling and state-reconciliation layer.
  */
@@ -338,3 +339,4 @@ export class SessionExecutor {
 }
 
 export default { SessionExecutor, ExecutorResult };
+

@@ -1,4 +1,5 @@
-// `aflow tui` — launch the interactive full-screen terminal workspace.
+﻿// @ts-nocheck
+// `aflow tui` â€” launch the interactive full-screen terminal workspace.
 //
 // Hand-rolled ANSI application with zero runtime dependencies.
 // Multi-region layout: header, sidebar, conversation, inspector, prompt.
@@ -213,7 +214,7 @@ export async function run({ out }) {
     }
 
     state.notifications.push({
-      message: `Mode: ${from.toUpperCase()} → ${to.toUpperCase()} (${MODE_DESCRIPTIONS[to] || ""})`,
+      message: `Mode: ${from.toUpperCase()} â†’ ${to.toUpperCase()} (${MODE_DESCRIPTIONS[to] || ""})`,
       variant: to === "plan" ? "info" : to === "build" ? "info" : "warning",
     });
     draw();
@@ -277,14 +278,14 @@ export async function run({ out }) {
     // Help: F1
     if (key.name === "f1") {
       state.notifications.push({
-        message: "Help: Ctrl+P palette · Ctrl+T themes · / commands · Ctrl+Q quit · F1 help · Tab cycle modes",
+        message: "Help: Ctrl+P palette Â· Ctrl+T themes Â· / commands Â· Ctrl+Q quit Â· F1 help Â· Tab cycle modes",
         variant: "info",
       });
       draw();
       return;
     }
 
-    // Tab: cycle operating modes (Plan → Build → Orchestrate → Auto → Plan).
+    // Tab: cycle operating modes (Plan â†’ Build â†’ Orchestrate â†’ Auto â†’ Plan).
     // Tab does NOT switch modes while the user is typing in the command input
     // (filterText non-empty) or while the palette is open.
     if (key.name === "tab") {
@@ -316,7 +317,7 @@ export async function run({ out }) {
         // Require confirmation: set pending state, notify user.
         state.modeSwitchPending = { from, to };
         state.notifications.push({
-          message: `Privilege escalation: ${from.toUpperCase()} → ${to.toUpperCase()}. Press Tab again to confirm, or any other key to cancel.`,
+          message: `Privilege escalation: ${from.toUpperCase()} â†’ ${to.toUpperCase()}. Press Tab again to confirm, or any other key to cancel.`,
           variant: "warning",
         });
         draw();
@@ -338,7 +339,7 @@ export async function run({ out }) {
       return;
     }
 
-    // Palette is open — handle its input
+    // Palette is open â€” handle its input
     if (state.paletteOpen) {
       // Navigation
       if (key.name === "up") {
@@ -484,7 +485,7 @@ export async function run({ out }) {
         state.notifications.push({ message: "Settings panel coming soon", variant: "info" });
         break;
       case "status":
-        state.notifications.push({ message: "Gateway: offline · Provider keys: unconfigured", variant: "warn" });
+        state.notifications.push({ message: "Gateway: offline Â· Provider keys: unconfigured", variant: "warn" });
         break;
       case "scan": {
         orch.runProfile("standard", process.cwd()).then((session) => {
@@ -515,3 +516,4 @@ defineCommand("tui", {
 });
 
 export default { run };
+

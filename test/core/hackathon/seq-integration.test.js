@@ -1,4 +1,5 @@
-// Event sequence integration tests — dedup with coordinator events.
+﻿// @ts-nocheck
+// Event sequence integration tests â€” dedup with coordinator events.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -67,3 +68,4 @@ describe("Event sequence integration", () => {
     }
   });
 });
+

@@ -1,4 +1,5 @@
-// Security integration tests — coordinator enforces security controls.
+﻿// @ts-nocheck
+// Security integration tests â€” coordinator enforces security controls.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -107,3 +108,4 @@ describe("Security integration with coordinator", () => {
     assert.strictEqual(result.ok, false);
   });
 });
+

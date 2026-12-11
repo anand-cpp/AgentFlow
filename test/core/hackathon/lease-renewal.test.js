@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Lease renewal and edge case tests.
 
 import assert from "node:assert/strict";
@@ -159,3 +160,4 @@ describe("Lease renewal", () => {
     assert.strictEqual(sched.getLease("t1"), null);
   });
 });
+

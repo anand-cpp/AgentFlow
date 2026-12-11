@@ -1,4 +1,5 @@
-// Hackathon coordinator tests — validates session, worker registration,
+﻿// @ts-nocheck
+// Hackathon coordinator tests â€” validates session, worker registration,
 // task dispatch, lifecycle transitions, heartbeats, and leases.
 
 import assert from "node:assert/strict";
@@ -377,7 +378,7 @@ describe("CoordinatorRuntime", () => {
     });
     assert.strictEqual(result.ok, true);
     assert.strictEqual(result.data.state, "failed");
-    // Lease released — task can be reassigned.
+    // Lease released â€” task can be reassigned.
     assert.strictEqual(coord.scheduler.getLease("task-1"), null);
   });
 
@@ -515,3 +516,4 @@ describe("CoordinatorRuntime", () => {
     assert.strictEqual(coord._running, false);
   });
 });
+

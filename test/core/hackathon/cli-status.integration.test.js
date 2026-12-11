@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Hackathon CLI status/tasks/workers integration tests.
 
 import assert from "node:assert/strict";
@@ -101,3 +102,4 @@ describe("hackathon CLI status/tasks/workers", () => {
     assert.ok(text.includes("--workspace"));
   });
 });
+

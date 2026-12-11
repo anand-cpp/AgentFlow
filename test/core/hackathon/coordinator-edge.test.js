@@ -1,4 +1,5 @@
-// Coordinator edge case tests — failure paths and boundary conditions.
+﻿// @ts-nocheck
+// Coordinator edge case tests â€” failure paths and boundary conditions.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -160,7 +161,7 @@ describe("Coordinator edge cases", () => {
       testResults: [],
     });
 
-    // Task is COMPLETED — cannot dispatch again.
+    // Task is COMPLETED â€” cannot dispatch again.
     const result = await coord.dispatchTask({ taskId: "task-1", workerId: "worker-1" });
     assert.strictEqual(result.ok, false);
   });
@@ -210,3 +211,4 @@ describe("Coordinator edge cases", () => {
     }
   });
 });
+

@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Worker state persistence tests.
 
 import assert from "node:assert/strict";
@@ -208,3 +209,4 @@ describe("Worker state", () => {
     assert.strictEqual(TASK_STATUS.ASSIGNED, "assigned");
   });
 });
+

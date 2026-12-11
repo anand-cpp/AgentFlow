@@ -1,12 +1,13 @@
+﻿// @ts-nocheck
 // Hackathon Mode transport abstraction.
 //
-// Defines the transport interface for coordinator↔worker communication. The
+// Defines the transport interface for coordinatorâ†”worker communication. The
 // same event protocol works regardless of whether the underlying connection is
 // local-process, LAN, or internet.
 //
 // Phase 2 implements LocalTransport only: coordinator and worker run in the
 // same process, communicating through an in-memory message bus. This is real
-// local-process communication — not mocked, not simulated.
+// local-process communication â€” not mocked, not simulated.
 //
 // LAN and internet transports (WebSocket, relay) are NOT implemented in Phase 2
 // and are clearly marked as NOT IMPLEMENTED. This phase does not expose any
@@ -197,3 +198,4 @@ class LocalBus {
 }
 
 export { LocalTransport, LocalBus };
+

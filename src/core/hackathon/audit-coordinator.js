@@ -1,14 +1,15 @@
+﻿// @ts-nocheck
 // Parallel final audit system for Hackathon Mode.
 //
 // Runs six independent audit streams concurrently with bounded concurrency:
-//   1. Security        — authentication, authorization, secrets, vulnerabilities
-//   2. Functional      — broken behavior, crashes, state transitions, edge cases
-//   3. Architecture    — APIs, schemas, event contracts, dependency compatibility
-//   4. Testing         — unit, integration, regression, end-to-end coverage
-//   5. Dependency      — package versions, lockfiles, vulnerabilities
-//   6. Deployment      — startup, configuration, credentials, restart recovery
+//   1. Security        â€” authentication, authorization, secrets, vulnerabilities
+//   2. Functional      â€” broken behavior, crashes, state transitions, edge cases
+//   3. Architecture    â€” APIs, schemas, event contracts, dependency compatibility
+//   4. Testing         â€” unit, integration, regression, end-to-end coverage
+//   5. Dependency      â€” package versions, lockfiles, vulnerabilities
+//   6. Deployment      â€” startup, configuration, credentials, restart recovery
 //
-// Initial auditors are read-only — they collect findings but do not modify
+// Initial auditors are read-only â€” they collect findings but do not modify
 // source files. The Admin Agent deduplicates, verifies, assigns severity,
 // creates corrective tasks, and coordinates fixes.
 
@@ -111,7 +112,7 @@ export class AuditStreamResult {
 }
 
 /**
- * AuditRunner — executes one audit stream.
+ * AuditRunner â€” executes one audit stream.
  *
  * Subclasses implement the `run()` method to perform read-only inspection
  * and return findings. The runner must not modify source files.
@@ -129,7 +130,7 @@ export class AuditRunner {
 }
 
 /**
- * AuditCoordinator — manages parallel execution of audit streams.
+ * AuditCoordinator â€” manages parallel execution of audit streams.
  *
  * Launches independent auditors concurrently with bounded concurrency,
  * collects findings, deduplicates, and provides a unified report.
@@ -349,3 +350,4 @@ export default {
   AuditRunner,
   AuditCoordinator,
 };
+

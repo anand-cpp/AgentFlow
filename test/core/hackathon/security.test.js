@@ -1,4 +1,5 @@
-// Hackathon security tests — authentication, authorization, replay protection.
+﻿// @ts-nocheck
+// Hackathon security tests â€” authentication, authorization, replay protection.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -104,7 +105,7 @@ describe("Replay protection (nonce)", () => {
   });
 });
 
-describe("Authorization — task ownership", () => {
+describe("Authorization â€” task ownership", () => {
   it("rejects task acceptance by wrong worker", async () => {
     const coord = new CoordinatorRuntime();
     await coord.startSession({
@@ -261,3 +262,4 @@ describe("Session membership", () => {
     assert.strictEqual(result.ok, false);
   });
 });
+

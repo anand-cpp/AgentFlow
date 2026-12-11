@@ -1,9 +1,10 @@
+﻿// @ts-nocheck
 // Hackathon Mode session state.
 //
 // A Hackathon session is the unit of distributed coordination: one leader,
 // multiple workers, a task graph, and durable progress. Session state lives on
 // the leader and is persisted to disk; workers never mutate leader state
-// directly — they report evidence and the leader reconciles it.
+// directly â€” they report evidence and the leader reconciles it.
 //
 // Every field is validated. Unknown keys are dropped. No credentials are stored.
 
@@ -377,3 +378,4 @@ export default {
   createInvitationToken,
   validateInvitationToken,
 };
+

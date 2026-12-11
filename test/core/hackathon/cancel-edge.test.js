@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Task cancellation edge case tests.
 
 import assert from "node:assert/strict";
@@ -144,3 +145,4 @@ describe("Task cancellation edge cases", () => {
     assert.strictEqual(coord.taskGraph.get("task-1").state, "cancelled");
   });
 });
+

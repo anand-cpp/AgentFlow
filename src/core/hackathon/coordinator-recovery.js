@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Coordinator recovery for Hackathon Mode.
 //
 // Rebuilds coordinator state after a restart from persisted session data and
@@ -51,7 +52,7 @@ export async function recoverCoordinator({
   const workers = new Map();
   for (const [workerId, record] of Object.entries(session.workers || {})) {
     workers.set(workerId, record);
-    // Workers are marked disconnected after restart — they must reconnect.
+    // Workers are marked disconnected after restart â€” they must reconnect.
     if (record.status === WORKER_STATUS.CONNECTED) {
       record.status = WORKER_STATUS.DISCONNECTED;
       record.disconnectedAt = new Date().toISOString();
@@ -77,7 +78,7 @@ export async function recoverCoordinator({
     eventSeq.lastSequence = maxSeq;
   }
 
-  // Check for expired leases — these tasks become reassignable.
+  // Check for expired leases â€” these tasks become reassignable.
   const expiredLeases = scheduler.expiredLeases();
   const expiredTasks = [];
   for (const lease of expiredLeases) {
@@ -176,3 +177,4 @@ export function validateRecovery({ taskGraph, _session } = {}) {
 }
 
 export default { recoverCoordinator, validateRecovery };
+

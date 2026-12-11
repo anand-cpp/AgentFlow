@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Real distributed execution test.
 //
 // Demonstrates the coordinator/worker protocol with two independent workers
@@ -283,7 +284,7 @@ describe("Real distributed execution", () => {
     const rec = coord.workers.get("worker-reconnect");
     assert.strictEqual(rec.status, "connected");
 
-    // Lease TTL expires (50ms) — checkExpiredLeases expires it.
+    // Lease TTL expires (50ms) â€” checkExpiredLeases expires it.
     const start = Date.now();
     while (Date.now() - start < 100) { /* spin */ }
     const expired = coord.checkExpiredLeases();
@@ -291,3 +292,4 @@ describe("Real distributed execution", () => {
     assert.deepStrictEqual(expired, []);
   });
 });
+

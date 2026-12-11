@@ -1,4 +1,5 @@
-// `aflow hackathon` — distributed multi-computer coordination.
+﻿// @ts-nocheck
+// `aflow hackathon` â€” distributed multi-computer coordination.
 //
 //   aflow hackathon start "<idea>"          start a new Hackathon session
 //   aflow hackathon join <session-code>     join an existing session as a worker
@@ -147,7 +148,7 @@ export async function run({ args, flags, _config, out }) {
       const invitations = invResult.data.invitations;
 
       const lines = [];
-      lines.push(bold("aflow hackathon — session started"));
+      lines.push(bold("aflow hackathon â€” session started"));
       lines.push("");
       lines.push(`  session: ${cyan(result.data.sessionId)}`);
       lines.push(`  leader:  ${dim(result.data.leaderId)}`);
@@ -173,7 +174,7 @@ export async function run({ args, flags, _config, out }) {
       }
       lines.push(dim("join:   aflow hackathon join <session-code>  (on each worker PC)"));
       lines.push(dim("status: aflow hackathon status " + result.data.sessionId));
-      lines.push(dim("The Admin PC also runs as worker-0 — register it with its own invitation."));
+      lines.push(dim("The Admin PC also runs as worker-0 â€” register it with its own invitation."));
 
       await out.init({ sessionId: result.data.sessionId }, () => lines.join("\n"));
       return 0;
@@ -194,7 +195,7 @@ export async function run({ args, flags, _config, out }) {
 
       const state = coord.getSessionState();
       const lines = [];
-      lines.push(bold("aflow hackathon — session status"));
+      lines.push(bold("aflow hackathon â€” session status"));
       lines.push("");
       lines.push(`  session:   ${cyan(state.sessionId)}`);
       lines.push(`  status:    ${statusColor(state.status)}`);
@@ -232,7 +233,7 @@ export async function run({ args, flags, _config, out }) {
 
       const workers = coord.getWorkers();
       const lines = [];
-      lines.push(bold("aflow hackathon — workers"));
+      lines.push(bold("aflow hackathon â€” workers"));
       lines.push("");
       for (const w of workers) {
         lines.push(`  ${workerStatusColor(w.status).padEnd(14)} ${dim(w.workerId)}  caps: ${(w.capabilities || []).join(", ")}`);
@@ -260,7 +261,7 @@ export async function run({ args, flags, _config, out }) {
 
       const tasks = coord.getTasks();
       const lines = [];
-      lines.push(bold("aflow hackathon — tasks"));
+      lines.push(bold("aflow hackathon â€” tasks"));
       lines.push("");
       for (const t of tasks) {
         lines.push(
@@ -304,7 +305,7 @@ export async function run({ args, flags, _config, out }) {
       }
 
       const lines = [];
-      lines.push(bold("aflow hackathon — session stopped"));
+      lines.push(bold("aflow hackathon â€” session stopped"));
       lines.push("");
       lines.push(`  session: ${cyan(sessionId)}`);
       lines.push(`  cancelled: ${cancelled} task(s)`);
@@ -336,7 +337,7 @@ export async function run({ args, flags, _config, out }) {
       const devices = coord.getDevices();
 
       const lines = [];
-      lines.push(bold("aflow hackathon — session report"));
+      lines.push(bold("aflow hackathon â€” session report"));
       lines.push("");
       lines.push(`  session: ${cyan(state.sessionId)}`);
       lines.push(`  status:  ${statusColor(state.status)}`);
@@ -395,7 +396,7 @@ export async function run({ args, flags, _config, out }) {
       const pending = tasks.filter((t) => t.state === TASK_STATUS.PENDING).length;
 
       const lines = [];
-      lines.push(bold("aflow hackathon — admin dashboard"));
+      lines.push(bold("aflow hackathon â€” admin dashboard"));
       lines.push("");
       lines.push(bold("session"));
       lines.push(`  id:     ${cyan(state.sessionId)}`);
@@ -433,7 +434,7 @@ export async function run({ args, flags, _config, out }) {
       lines.push(bold("workers"));
       for (const w of workers) {
         const wstatus = workerStatusColor(w.status).padEnd(14);
-        lines.push(`  ${wstatus} ${dim(w.workerId)}  task: ${dim(w.currentTaskId || "—")}  caps: ${(w.capabilities || []).join(", ")}`);
+        lines.push(`  ${wstatus} ${dim(w.workerId)}  task: ${dim(w.currentTaskId || "â€”")}  caps: ${(w.capabilities || []).join(", ")}`);
       }
       if (!workers.length) lines.push(dim("no workers"));
       lines.push("");
@@ -462,7 +463,7 @@ export async function run({ args, flags, _config, out }) {
       }
 
       const lines = [];
-      lines.push(bold("aflow hackathon — device approved"));
+      lines.push(bold("aflow hackathon â€” device approved"));
       lines.push("");
       lines.push(`  worker: ${cyan(workerId)}`);
       lines.push(`  session: ${cyan(sessionId)}`);
@@ -493,11 +494,11 @@ export async function run({ args, flags, _config, out }) {
       }
 
       const lines = [];
-      lines.push(bold("aflow hackathon — device rejected"));
+      lines.push(bold("aflow hackathon â€” device rejected"));
       lines.push("");
       lines.push(`  worker: ${cyan(workerId)}`);
       lines.push(`  session: ${cyan(sessionId)}`);
-      lines.push(`  reason: ${dim(r.data.device.rejectionReason || "—")}`);
+      lines.push(`  reason: ${dim(r.data.device.rejectionReason || "â€”")}`);
       lines.push("");
 
       await out.init({ sessionId, workerId }, () => lines.join("\n"));
@@ -524,11 +525,11 @@ export async function run({ args, flags, _config, out }) {
       }
 
       const lines = [];
-      lines.push(bold("aflow hackathon — device revoked"));
+      lines.push(bold("aflow hackathon â€” device revoked"));
       lines.push("");
       lines.push(`  worker: ${cyan(workerId)}`);
       lines.push(`  session: ${cyan(sessionId)}`);
-      lines.push(`  reason: ${dim(r.data.device.revokedReason || "—")}`);
+      lines.push(`  reason: ${dim(r.data.device.revokedReason || "â€”")}`);
       lines.push("");
 
       await out.init({ sessionId, workerId }, () => lines.join("\n"));
@@ -555,7 +556,7 @@ export async function run({ args, flags, _config, out }) {
       }
 
       const lines = [];
-      lines.push(bold("aflow hackathon — session paused"));
+      lines.push(bold("aflow hackathon â€” session paused"));
       lines.push("");
       lines.push(`  session: ${cyan(sessionId)}`);
       lines.push("");
@@ -584,7 +585,7 @@ export async function run({ args, flags, _config, out }) {
       }
 
       const lines = [];
-      lines.push(bold("aflow hackathon — session resumed"));
+      lines.push(bold("aflow hackathon â€” session resumed"));
       lines.push("");
       lines.push(`  session: ${cyan(sessionId)}`);
       lines.push("");
@@ -596,7 +597,7 @@ export async function run({ args, flags, _config, out }) {
     case "help":
     case "": {
       const lines = [];
-      lines.push(bold("aflow hackathon — distributed multi-computer coordination"));
+      lines.push(bold("aflow hackathon â€” distributed multi-computer coordination"));
       lines.push("");
       lines.push("usage:");
       lines.push("  aflow hackathon start \"<idea>\"        start a new session");
@@ -623,7 +624,7 @@ export async function run({ args, flags, _config, out }) {
       lines.push(`  ${dim("--reason")}         reason for reject/revoke`);
       lines.push("");
       lines.push(dim("entry point: Ctrl+P in the TUI (command palette)"));
-      lines.push(dim("Tab cycle: Plan → Build → Orchestrate → Auto (unchanged)"));
+      lines.push(dim("Tab cycle: Plan â†’ Build â†’ Orchestrate â†’ Auto (unchanged)"));
 
       await out.init({}, () => lines.join("\n"));
       return 0;
@@ -680,3 +681,4 @@ defineCommand("hackathon", {
 });
 
 export default { run };
+

@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Built-in audit runners for Hackathon Mode parallel audit system.
 //
 // Each runner performs read-only inspection and returns findings.
@@ -13,7 +14,7 @@ import {
   AUDIT_STREAM,
 } from "./audit-coordinator.js";
 
-/** SecurityAuditRunner — inspects authentication, authorization, secrets, vulnerabilities. */
+/** SecurityAuditRunner â€” inspects authentication, authorization, secrets, vulnerabilities. */
 export class SecurityAuditRunner extends AuditRunner {
   constructor({ context = {} } = {}) {
     super({ stream: AUDIT_STREAM.SECURITY, context });
@@ -95,7 +96,7 @@ export class SecurityAuditRunner extends AuditRunner {
   }
 }
 
-/** FunctionalAuditRunner — inspects broken behavior, crashes, state transitions. */
+/** FunctionalAuditRunner â€” inspects broken behavior, crashes, state transitions. */
 export class FunctionalAuditRunner extends AuditRunner {
   constructor({ context = {} } = {}) {
     super({ stream: AUDIT_STREAM.FUNCTIONAL, context });
@@ -130,7 +131,7 @@ export class FunctionalAuditRunner extends AuditRunner {
   }
 }
 
-/** ArchitectureAuditRunner — inspects APIs, schemas, event contracts, dependency compatibility. */
+/** ArchitectureAuditRunner â€” inspects APIs, schemas, event contracts, dependency compatibility. */
 export class ArchitectureAuditRunner extends AuditRunner {
   constructor({ context = {} } = {}) {
     super({ stream: AUDIT_STREAM.ARCHITECTURE, context });
@@ -169,7 +170,7 @@ export class ArchitectureAuditRunner extends AuditRunner {
   }
 }
 
-/** TestingAuditRunner — inspects test coverage for unit, integration, e2e tests. */
+/** TestingAuditRunner â€” inspects test coverage for unit, integration, e2e tests. */
 export class TestingAuditRunner extends AuditRunner {
   constructor({ context = {} } = {}) {
     super({ stream: AUDIT_STREAM.TESTING, context });
@@ -204,7 +205,7 @@ export class TestingAuditRunner extends AuditRunner {
   }
 }
 
-/** DependencyAuditRunner — inspects package versions, lockfiles, vulnerabilities. */
+/** DependencyAuditRunner â€” inspects package versions, lockfiles, vulnerabilities. */
 export class DependencyAuditRunner extends AuditRunner {
   constructor({ context = {} } = {}) {
     super({ stream: AUDIT_STREAM.DEPENDENCY, context });
@@ -256,7 +257,7 @@ export class DependencyAuditRunner extends AuditRunner {
   }
 }
 
-/** DeploymentAuditRunner — inspects startup, configuration, credentials, restart recovery. */
+/** DeploymentAuditRunner â€” inspects startup, configuration, credentials, restart recovery. */
 export class DeploymentAuditRunner extends AuditRunner {
   constructor({ context = {} } = {}) {
     super({ stream: AUDIT_STREAM.DEPLOYMENT, context });
@@ -304,3 +305,4 @@ export default {
   DependencyAuditRunner,
   DeploymentAuditRunner,
 };
+

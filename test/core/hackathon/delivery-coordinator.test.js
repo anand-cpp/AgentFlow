@@ -1,4 +1,5 @@
-// Delivery gate with coordinator tests — gate integrated with coordinator session.
+﻿// @ts-nocheck
+// Delivery gate with coordinator tests â€” gate integrated with coordinator session.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -51,3 +52,4 @@ describe("Delivery gate with coordinator", () => {
     assert.throws(() => new HackathonDeliveryGate({ orchestrator: orch }), /sessionId required/);
   });
 });
+

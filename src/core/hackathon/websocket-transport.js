@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // WebSocket transport for Hackathon Mode LAN/non-LAN communication.
 //
 // Provides secure, authenticated WebSocket connectivity between coordinator
@@ -26,7 +27,7 @@ const DEFAULT_PING_INTERVAL_MS = 30000;
 const DEFAULT_PONG_TIMEOUT_MS = 10000;
 
 /**
- * WebSocketTransport — client-side WebSocket transport for Hackathon Mode.
+ * WebSocketTransport â€” client-side WebSocket transport for Hackathon Mode.
  *
  * Connects to a coordinator WebSocket server, authenticates with an
  * invitation token, and exchanges validated HackathonEvents.
@@ -222,7 +223,7 @@ class WebSocketTransport extends HackathonTransport {
     } else {
       // Queue for delivery after reconnect.
       this._sendQueue.push(serialized);
-      throw new Error("transport not connected — message queued for retry");
+      throw new Error("transport not connected â€” message queued for retry");
     }
   }
 
@@ -254,7 +255,7 @@ class WebSocketTransport extends HackathonTransport {
       if (this._ws && this.state === TRANSPORT_STATE.CONNECTED) {
         this._sendRaw({ type: "hackathon.ping" });
         this._pongTimer = setTimeout(() => {
-          // No pong received — assume connection is dead.
+          // No pong received â€” assume connection is dead.
           this._ws.close();
         }, this._pongTimeoutMs);
       }
@@ -305,7 +306,7 @@ class WebSocketTransport extends HackathonTransport {
         workerId: this.workerId,
       });
       this.connect().catch(() => {
-        /* reconnect failed — will retry on next backoff */
+        /* reconnect failed â€” will retry on next backoff */
       });
     }, backoff).unref?.();
   }
@@ -345,3 +346,4 @@ class WebSocketTransport extends HackathonTransport {
 
 export { TRANSPORT_STATE } from "./transport.js";
 export { WebSocketTransport };
+

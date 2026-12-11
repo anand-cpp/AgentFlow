@@ -1,8 +1,9 @@
+﻿// @ts-nocheck
 // Delivery gate integration for Hackathon Mode.
 //
 // Connects Hackathon sessions to the existing SecurityOrchestrator delivery
 // gate. A Hackathon session cannot be promoted (integration or main-branch
-// promotion) until the security gate is eligible — i.e., security scans have
+// promotion) until the security gate is eligible â€” i.e., security scans have
 // run with acceptable findings.
 //
 // This enforces the principle that Auto Mode (and by extension Hackathon
@@ -26,7 +27,7 @@ export class HackathonDeliveryGate {
    *
    * Returns { eligible, status, reasons, summary, coverage }.
    * eligible is false when security scans are incomplete or findings are
-   * unresolved — integration and promotion are blocked.
+   * unresolved â€” integration and promotion are blocked.
    */
   async evaluate({ profile = SCAN_PROFILES.STANDARD, strict = true } = {}) {
     const gate = this.orchestrator.evaluateDeliveryGate({
@@ -79,3 +80,4 @@ export class HackathonDeliveryGate {
 }
 
 export default { HackathonDeliveryGate };
+

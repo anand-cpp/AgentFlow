@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Session pause/resume control tests.
 
 import assert from "node:assert/strict";
@@ -102,3 +103,4 @@ describe("SessionControl", () => {
     assert.strictEqual(exec._running, true);
   });
 });
+

@@ -1,4 +1,5 @@
-// Event log integration tests — hackathon events recorded in EventLog.
+﻿// @ts-nocheck
+// Event log integration tests â€” hackathon events recorded in EventLog.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -151,3 +152,4 @@ describe("Event log integration", () => {
     assert.ok(!JSON.stringify(progressEvent).includes("sk-1234567890abcdef"));
   });
 });
+

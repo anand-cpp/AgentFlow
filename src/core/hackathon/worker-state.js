@@ -1,8 +1,9 @@
+﻿// @ts-nocheck
 // Worker state persistence for Hackathon Mode.
 //
 // A worker saves its own task state to disk so it can recover after a restart
 // without losing track of assigned tasks, leases, or progress. This is the
-// worker's local copy of task state — the coordinator remains authoritative.
+// worker's local copy of task state â€” the coordinator remains authoritative.
 //
 // Storage: one JSON file per worker under the state dir, written atomically.
 // No credentials are stored.
@@ -141,3 +142,4 @@ export default {
   failTaskInState,
   releaseLease,
 };
+

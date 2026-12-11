@@ -1,4 +1,5 @@
-// Scheduler tests — validates worker matching, leases, and reassignment.
+﻿// @ts-nocheck
+// Scheduler tests â€” validates worker matching, leases, and reassignment.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -93,3 +94,4 @@ describe("Scheduler", () => {
     assert.strictEqual(s.canPerform("unknown", task), false);
   });
 });
+

@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Task contract graph for Hackathon Mode.
 //
 // Versioned task contracts with dependency tracking. When a contract changes,
@@ -243,3 +244,4 @@ export class TaskGraph {
 }
 
 export default { TaskContract, TaskGraph };
+

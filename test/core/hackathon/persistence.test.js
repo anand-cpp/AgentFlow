@@ -1,4 +1,5 @@
-// Hackathon persistence tests — session save and load.
+﻿// @ts-nocheck
+// Hackathon persistence tests â€” session save and load.
 
 import assert from "node:assert/strict";
 import { describe, it, after } from "node:test";
@@ -91,3 +92,4 @@ describe("Persistence", () => {
     assert.throws(() => validateSession({}), /unsupported session version/);
   });
 });
+

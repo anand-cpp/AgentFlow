@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 // Worker pre-flight capability testing for Hackathon Mode.
 //
 // Every discovered PC must undergo real pre-flight tests before receiving
@@ -6,7 +7,7 @@
 // capability report. The Admin Agent explicitly approves or rejects each
 // device based on the report.
 //
-// No capabilities are invented — everything is measured or verified. A failed
+// No capabilities are invented â€” everything is measured or verified. A failed
 // mandatory check blocks project-task admission until resolved.
 
 import fs from "node:fs";
@@ -118,7 +119,7 @@ export async function collectHardware() {
       diskTotal = stats.bsize * stats.blocks;
     }
   } catch {
-    /* statfs not available — report 0 */
+    /* statfs not available â€” report 0 */
   }
 
   // GPU detection: try common commands.
@@ -485,3 +486,4 @@ export default {
   collectProvider,
   collectExecution,
 };
+

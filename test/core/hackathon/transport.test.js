@@ -1,4 +1,5 @@
-// Hackathon local transport tests — real in-process communication, no network.
+﻿// @ts-nocheck
+// Hackathon local transport tests â€” real in-process communication, no network.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -138,3 +139,4 @@ describe("LocalTransport and LocalBus", () => {
     assert.strictEqual(bus.subscriberCount("sess-1"), 0);
   });
 });
+

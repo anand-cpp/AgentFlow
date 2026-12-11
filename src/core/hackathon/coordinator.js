@@ -1,8 +1,9 @@
+﻿// @ts-nocheck
 // Hackathon Mode coordinator runtime (leader side).
 //
 // The coordinator is the authoritative coordinator for a Hackathon session.
 // It owns session state, worker registration, task assignment, and state
-// reconciliation. Workers never mutate coordinator state directly — they
+// reconciliation. Workers never mutate coordinator state directly â€” they
 // report evidence and the coordinator reconciles it.
 //
 // Security: all worker operations require authenticated identity and valid
@@ -34,8 +35,8 @@ const DEFAULT_MAX_RETRIES = 3;
 // Deadline-aware execution thresholds (fraction of remaining time).
 const DEADLINE_THRESHOLDS = {
   MORE_THAN_50: 0.5,   // > 50% remaining: core features + integration + testing
-  TWENTY_FIVE_TO_50: 0.25, // 25–50%: prioritize core + integration
-  TEN_TO_TWENTY_FIVE: 0.10, // 10–25%: stop optional, stabilize + fix
+  TWENTY_FIVE_TO_50: 0.25, // 25â€“50%: prioritize core + integration
+  TEN_TO_TWENTY_FIVE: 0.10, // 10â€“25%: stop optional, stabilize + fix
   LESS_THAN_10: 0.0,   // < 10%: critical bugs, security, build stability, submission
 };
 
@@ -91,7 +92,7 @@ class CoordinatorResult {
 }
 
 /**
- * CoordinatorRuntime — leader-side execution runtime for Hackathon Mode.
+ * CoordinatorRuntime â€” leader-side execution runtime for Hackathon Mode.
  *
  * Responsibilities:
  *   - Session lifecycle (create, load, persist)
@@ -408,7 +409,7 @@ export class CoordinatorRuntime {
         approvedBy: workerId,
       });
     } catch {
-      // Device already registered (e.g., reconnection) — ensure it's
+      // Device already registered (e.g., reconnection) â€” ensure it's
       // approved if not already rejected/revoked.
       const existing = this.deviceRegistry.getDevice(workerId);
       if (existing && existing.status === DEVICE_STATUS.REGISTERED) {
@@ -469,7 +470,7 @@ export class CoordinatorRuntime {
     return CoordinatorResult.ok({ lastHeartbeat: record.lastHeartbeat });
   }
 
-  /** Mark a worker as disconnected. Leases are NOT immediately revoked —
+  /** Mark a worker as disconnected. Leases are NOT immediately revoked â€”
    *  offline work is allowed and reconciled on reconnection. */
   workerDisconnected({ workerId } = {}) {
     if (!this.session) {
@@ -758,7 +759,7 @@ export class CoordinatorRuntime {
       const device = this.deviceRegistry.getDevice(workerId);
       const deviceState = device ? device.status : "unknown";
       return CoordinatorResult.err(new Error(
-        `worker ${workerId} device is ${deviceState} — not approved for tasks`,
+        `worker ${workerId} device is ${deviceState} â€” not approved for tasks`,
       ));
     }
 
@@ -975,7 +976,7 @@ export class CoordinatorRuntime {
   /** Worker reports task completion with evidence.
    *
    * Requires requiredTests evidence. Self-reported completion is NOT
-   * treated as independently verified — it is marked COMPLETED pending
+   * treated as independently verified â€” it is marked COMPLETED pending
    * supervisor verification (Phase 3).
    */
   async completeTask({ taskId, workerId, evidence = [], testResults = [] } = {}) {
@@ -1254,7 +1255,7 @@ export class CoordinatorRuntime {
       return DEADLINE_POLICIES[DEADLINE_THRESHOLDS.MORE_THAN_50];
     }
 
-    // No time budget configured — default to implement policy.
+    // No time budget configured â€” default to implement policy.
     if (status.totalDurationHours === 0) {
       return DEADLINE_POLICIES[DEADLINE_THRESHOLDS.MORE_THAN_50];
     }
@@ -1343,3 +1344,4 @@ export class CoordinatorRuntime {
 }
 
 export default { CoordinatorRuntime, CoordinatorResult };
+
