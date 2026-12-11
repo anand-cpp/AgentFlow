@@ -76,8 +76,6 @@ export function createSession({
   sessionId = null,
   timeBudget = null,
 } = {}) {
-  /** @type {{ leaderId: string, projectIdea: string, projectRoot: string, sessionId?: string | null, timeBudget?: { totalDurationHours?: number, elapsedHours?: number, teammateCount?: number, reserveFraction?: number } | null }} */
-  const opts = { leaderId, projectIdea, projectRoot, sessionId, timeBudget };
   if (!leaderId || typeof leaderId !== "string") {
     throw new Error("session requires a leaderId");
   }
