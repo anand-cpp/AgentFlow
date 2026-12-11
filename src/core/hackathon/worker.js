@@ -51,6 +51,18 @@ class WorkerResult {
  *   - Reconnect and reconcile state after disconnection
  */
 export class WorkerRuntime {
+  /**
+   * @param {string|null} workerId - worker id
+   * @param {string|null} sessionId - session id
+   * @param {Object|null} coordinator - CoordinatorRuntime reference
+   * @param {Object|null} transport - HackathonTransport
+   * @param {string} [workspaceRoot] - workspace root
+   * @param {string} [mode] - operating mode
+   * @param {number} [heartbeatIntervalMs] - heartbeat interval ms
+   * @param {number} [maxRetries] - max retries
+   * @param {number} [taskTimeoutMs] - task timeout ms
+   * @param {Object|null} eventLog - event log
+   */
   constructor({
     workerId = null,
     sessionId = null,
