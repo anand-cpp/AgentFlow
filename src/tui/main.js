@@ -13,14 +13,12 @@
 //   - Fail-closed: non-interactive streams resolve to deny, timeouts fail closed
 //
 import readline from "node:readline";
-import { setColor, bold, dim, green, red, yellow, cyan, gray, paint, width, truncate, pad, heading, terminalWidth } from "../cli/ui.js";
-import { drawBox, drawSelectList, drawInput, drawProgressBar, drawStatusLine, drawToast } from "../tui/components.js";
-import { buildModelItems, renderModelPicker, filterModels, configuredProviders } from "../tui/model-picker.js";
-import { commandOf, pathOf, proposedWrite, renderDiff, renderWritePreview, computeDiff, diffStats } from "../tui/diff.js";
-import { classifyApproval as ca, createApprover, interpretChoice, decideApproval } from "../tui/approval.js";
-import { EVENTS } from "../core/events.js";
+import { bold, dim, green, red, yellow, truncate } from "../cli/ui.js";
+import { createModelDialogSpec } from "../tui/model-picker.js";
+import { interpretChoice } from "../tui/approval.js";
 import { AgentRuntime } from "../core/agents/runtime.js";
-import { defineAgent, AgentRegistry } from "../core/agents/registry.js";
+import { buildAgentContext } from "../core/agents/context.js";
+import { AgentRegistry } from "../core/agents/registry.js";
 import { builtinSpecs } from "../core/agents/definitions.js";
 import { createRealTools } from "../core/agents/real-tools.js";
 import { complete, listModels } from "../core/gateway.js";
@@ -31,24 +29,9 @@ import { SessionStore, defaultSessionsDir } from "../core/sessions.js";
 import { BlackboardStore, defaultBlackboardDir } from "../core/blackboard.js";
 import { resolveWorkspaceRoot } from "../core/agents/workspace.js";
 import { PROVIDERS } from "../core/gateway-server.js";
-import { selectFromList, fuzzyPick, textInput, confirm } from "../tui/interact.js";
-import {
-  ORACLE_STAGE,
-  ORACLE_STAGE_STATUS,
-  PIPELINE_ROUNDS,
-  runOracleStage,
-  runFullTribunal,
-} from "../core/tribunal/stage-oracle.js";
-import {
-  runSelfAdversarialStage,
-  STAGE_OUTCOME,
-} from "../core/tribunal/stage.js";
-import { runCrucibleStage } from "../core/tribunal/stage-crucible.js";
-import { runMergeStage } from "../core/tribunal/stage-merge.js";
-import { runTrialStage } from "../core/tribunal/stage-trial.js";
+import { fuzzyPick } from "../tui/interact.js";
+import { PIPELINE_ROUNDS, STAGE_OUTCOME, runFullTribunal } from "../core/tribunal/stage-oracle.js";
 const TTY = process.stdout.isTTY && process.stdin.isTTY;
-const COLUMNS = terminalWidth();
-const ROWS = 40; // default virtual screen height
 
 // ---- Runtime construction helpers (mirror src/commands/agent.js) ----
 
@@ -106,83 +89,11 @@ function initialState() {
 }
 
 /** Runtime-run result display state. */
-function resultState(result) {
-  const facts = [];
-  if (result.completed) facts.push(green("completed"));
-  if (result.timedOut) facts.push(yellow("timed out"));
-  if (result.cancelled) facts.push(yellow("cancelled"));
-  if (!result.completed && !result.timedOut && !result.cancelled) facts.push(red("failed"));
-
-  return {
-    now: new Date().toLocaleTimeString(),
-    outcome: facts.join(dim(", ")),
-    iterations: result.iterations || 0,
-    toolCalls: result.toolCalls || 0,
-    model: result.model ?? "no model",
-    error: result.error ? `${result.error.code}: ${result.error.message}` : null,
-    workspace: result.workspace ? `${result.workspace.root} (${result.workspace.source})` : "—",
-    sessionId: result.sessionId || null,
-    persistError: result.persistError || null,
-    output: result.output,
-    states: result.states || [],
-    plan: result.plan,
-  };
-}
-
 // ---- Renderers ----
 
-function renderHeader(flags) {
-  const items = [
-    { label: "agentflow", value: bold("AgentFlow") },
-    { label: "model", value: cyan(flags.model || "—") },
-    { label: "provider", value: flags.gatewayReachable ? green("up") : red("down") },
-  ];
-  const cols = Math.floor((COLUMNS - 3) / 3);
-  let line = "";
-  for (const s of items) {
-    const body = `${s.label.padEnd(8)}${s.value}`;
-    line += body + " ".repeat(Math.max(1, cols - width(body))) + "  ";
-  }
-  return bold("AgentFlow") + dim("  terminal coder ") + line.trim();
-}
-
-function renderFooter(flags) {
+function renderFooter(_flags) {
   const keys = "[Esc] cancel  [F2] palette  [Enter] submit  [Tab] toggle pane";
   return dim(keys);
-}
-
-function renderProgress(result) {
-  const lines = [];
-  lines.push(bold("AgentFlow — agent run"));
-  lines.push("");
-  lines.push(`  outcome: ${result.outcome}`);
-  lines.push(`  iterations: ${result.iterations} / ${result.iterations ? green(`≤${12}`) : "(capped at 12)"}`);
-  lines.push(`  tool calls: ${result.toolCalls}`);
-  lines.push(`  model: ${result.model}`);
-  if (result.error) lines.push(`  error: ${red(result.error)}`);
-  if (result.persistError) lines.push(`  persist: ${yellow(result.persistError)}`);
-  lines.push(`  workspace: ${result.workspace}`);
-  if (result.sessionId) lines.push(`  session: ${dim(result.sessionId)}`);
-  lines.push("");
-  lines.push(result.output ? `  output: ${String(result.output.summary || "").slice(0, 60)}${String(result.output.summary || "").length > 60 ? "…" : ""}` : "  (no output yet)");
-  lines.push("");
-  lines.push(bold("Agent states:") + ` ${result.states.map(s => s.toLowerCase()).join(", ")}`);
-  lines.push("");
-  lines.push(renderFooter({}));
-  return lines.join("\n");
-}
-
-function renderMinimal() {
-  return [
-    bold("AgentFlow — terminal coder"),
-    "",
-    "Enter a task for the agent:",
-    "",
-    "  (press F2 for command palette, Esc to cancel)",
-    "",
-    "Task:",
-    "",
-  ].join("\n");
 }
 
 // ---- Arena/Tribunal Renderers ----
@@ -213,22 +124,17 @@ function renderTribunalStage(stageNum, stageResult, isCurrent = false) {
           lines.push(`    survival: ${stageResult.candidates[0].survivalScore ?? 0}`);
         }
       } else if (stageNum === 3) {
-        lines.push(`    decision: ${stageResult.result?.decision ?? "—}`);
+        lines.push(`    decision: ${stageResult.result?.decision ?? "â€”"}`);
         if (stageResult.criticalFindings) {
           lines.push(`    critical findings: ${stageResult.criticalFindings.length}`);
         }
       } else if (stageNum === 4) {
-        lines.push(`    verdict: ${stageResult.outcome?.verdict ?? "—}`);
+        lines.push(`    verdict: ${stageResult.outcome?.verdict ?? "â€”"}`);
         if (stageResult.outcome) {
-          const verdictColor = 
-            stageResult.outcome.verdict === "ACQUITTED" ? green :
-            stageResult.outcome.verdict === "CONVICTED_RETRY" ? yellow :
-            stageResult.outcome.verdict === "CONVICTED_FINAL" ? red :
-            stageResult.outcome.verdict === "REJECTED" ? magenta : dim;
           lines.push(`    confidence: ${stageResult.outcome.confidence ?? 0}`);
         }
       } else if (stageNum === 5) {
-        lines.push(`    verdict: ${stageResult.oracleResult?.verdict ?? "—}`);
+        lines.push(`    verdict: ${stageResult.oracleResult?.verdict ?? "â€”"}`);
         if (stageResult.oracleResult) {
           lines.push(`    confidence: ${stageResult.oracleResult.confidence ?? 0}`);
           lines.push(`    final output: ${stageResult.oracleResult.final_output ?? "—"}`);
@@ -249,17 +155,13 @@ function renderBattleReport(battleReport) {
     return lines;
   }
   
-  lines.push(`  winner: ${battleReport.winner ?? "—}`);
+  lines.push(`  winner: ${battleReport.winner ?? "â€”"}`);
   lines.push(`  rounds: ${battleReport.rounds.length}`);
   lines.push(`  total findings: ${battleReport.total_findings}`);
   lines.push(`  resolved: ${battleReport.resolved_findings}/${battleReport.unresolved_critical}`);
   
   if (battleReport.rounds && battleReport.rounds.length > 0) {
     for (const round of battleReport.rounds) {
-      const roundColor = round.stage === "FORGE" ? cyan :
-                        round.stage === "CRUCIBLE" ? yellow :
-                        round.stage === "MERGE" ? green :
-                        round.stage === "TRIAL" ? magenta : orange;
       lines.push(`    round ${round.round_number} (${round.stage}): ${round.events.join(", ")}`);
     }
   }
@@ -281,7 +183,7 @@ function renderOracleSummary(oracleResult) {
   lines.push(`  caveats: ${oracleResult.caveats?.length ?? 0}`);
   
   if (oracleResult.battle_report) {
-    lines.push(`  battle report: ${oracleResult.battle_report.winner ?? "—}`);
+    lines.push(`  battle report: ${oracleResult.battle_report.winner ?? "â€”"}`);
     lines.push(`  rounds: ${oracleResult.battle_report.rounds.length}`);
   }
   
@@ -295,7 +197,7 @@ function renderOracleSummary(oracleResult) {
  * Run the agent with real-time TUI updates.
  * Manually steps through the runtime's iteration loop, updating display after each step.
  */
-async function runAgentWithTUI({ agentId, task, sessionId = null, flags = {} } = {}) {
+async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {}, config = {} } = {}) {
   // Build the runtime (mirroring src/commands/agent.js construction)
   const reg = new AgentRegistry(builtinSpecs());
   const agent = reg.get(agentId); // throws if not found
@@ -342,13 +244,13 @@ async function runAgentWithTUI({ agentId, task, sessionId = null, flags = {} } =
   });
   if (!blackboard.exists()) {
     try { blackboard.create({ goal: task, objective: `agent run in ${workspace.root}` }); }
-    catch (err) { /* best-effort */ }
+    catch { /* best-effort */ }
   }
 
   // Session ID
   let sid = flags.session ? String(flags.session) : null;
   if (!sid) {
-    try { sid = sessions.create({ objective: task, projectRoot: workspace.root, agents: [agentId] }); } catch (err) {
+    try { sid = sessions.create({ objective: task, projectRoot: workspace.root, agents: [agentId] }); } catch {
       // session unavailable is a degraded run, not a failure
     }
   }
@@ -383,23 +285,19 @@ async function runAgentWithTUI({ agentId, task, sessionId = null, flags = {} } =
   let iteration = 0;
   let output = null;
   let transcript = [];
-  let continuationAttempted = false;
+  let _continuationAttempted = false;
   let result = null;
 
   // Helper to re-render TUI
-  function renderTUI() {
-    return renderProgress(resultState(result));
-  }
 
   // Emit events we care about for the TUI
-  function emit(type, payload) {
+  function emit(_type, _payload) {
     // Could wire to TUI event log here
   }
 
   try {
     // Context load + routing plan (once, before loop)
     // --- context ---
-    const boardSummary = typeof blackboard.get === "function" ? blackboard.get() : blackboard.summary?.() || {};
     const context = buildAgentContext({
       agent,
       blackboard,
@@ -438,7 +336,7 @@ async function runAgentWithTUI({ agentId, task, sessionId = null, flags = {} } =
       }
 
       // Build prompt and route
-      const currentPrompt = runtime["buildPrompt" in runtime ? "buildPrompt" : "buildPrompt"](
+      const _currentPrompt = runtime["buildPrompt" in runtime ? "buildPrompt" : "buildPrompt"](
         agent, context, task, iter, transcript
       );
 
@@ -489,16 +387,10 @@ async function runAgentWithTUI({ agentId, task, sessionId = null, flags = {} } =
             const approved = await new Promise((resolve) => {
               const question = `  allow ${call.tool} ${truncate(JSON.stringify(call.args), 80)}? [y/Allow always/n/Deny]`;
               process.stderr.write(`${question}\n`);
-              const key = await new Promise((res) => {
-                process.stdin.once("keypress", (str, key) => {
-                  res({ str, key });
-                });
+              process.stdin.once("keypress", (str, key) => {
+                const choice = interpretChoice(key.str);
+                resolve(choice === "allow-once" || choice === "allow-always");
               });
-              const choice = interpretChoice(key.str);
-              if (choice === "allow-once") resolve(true);
-              if (choice === "allow-always") resolve(true);
-              if (choice === "deny") resolve(false);
-              resolve(false); // fail-closed
             });
 
             if (!approved) {
@@ -570,7 +462,7 @@ async function runAgentWithTUI({ agentId, task, sessionId = null, flags = {} } =
     result.cancelled = false;
   }
 
-  return result;
+  return { result, blackboard, workspace };
 }
 
 // ---- TUI Main Application ----
@@ -579,7 +471,7 @@ async function runAgentWithTUI({ agentId, task, sessionId = null, flags = {} } =
  * Main TUI application loop.
  * Shows a task input form, runs the agent, and displays real-time progress.
  */
-export async function runTUI(flags = {}) {
+export async function runTUI(_flags = {}) {
   // Ensure TTY
   if (!TTY) {
     process.stderr.write("aflow terminal requires an interactive terminal (stdout is not a TTY)\n");
@@ -605,7 +497,6 @@ export async function runTUI(flags = {}) {
     process.stdout.write("\u001b[2J\u001b[H"); // clear screen, home cursor
 
     // Model selection
-    const modelItems = buildModelItems();
     const modelDialogSpec = createModelDialogSpec();
     
     let selectedModel = null;
@@ -613,7 +504,6 @@ export async function runTUI(flags = {}) {
       const { value } = await fuzzyPick(modelDialogSpec.items, {
         title: "Select model",
         prompt: "Search models (or press Enter to use default):",
-        title: "Select model",
       });
       selectedModel = value;
     }
@@ -648,7 +538,7 @@ export async function runTUI(flags = {}) {
       deny: flags.deny,
     };
 
-    const result = await runAgentWithTUI({ agentId: flags.agentId || "coder", task, sessionId: flags.session, flags });
+    const { result, blackboard, workspace } = await runAgentWithTUI({ agentId: flags.agentId || "coder", task, sessionId: flags.session, flags });
 
     // === Arena/Tribunal Integration ===
     
@@ -660,8 +550,8 @@ export async function runTUI(flags = {}) {
     if (blackboard && blackboard.exists()) {
       try {
         // Read task/goal from blackboard
-        const bbGoal = blackboard.goal || task;
-        const bbObjective = blackboard.objective || `agent run in ${workspace.root}`;
+        const _bbGoal = blackboard.goal || task;
+        const _bbObjective = blackboard.objective || `agent run in ${workspace.root}`;
         
         // Run full tribunal with mock judge
         const mockJudge = async (config, modelId, prompt, opts) => {
@@ -683,7 +573,6 @@ export async function runTUI(flags = {}) {
                       confidenceAfter: 0.8,
                       failureHypotheses: [],
                       proposedTests: [],
-                      decision: "RETAIN",
                       confidenceJustification: "no material change",
                     },
                     classification: [],
@@ -758,7 +647,7 @@ export async function runTUI(flags = {}) {
         
         // Generate battle report from oracle
         if (tribunalResult && tribunalResult.oracle) {
-          const OracleReport = require("../core/tribunal/oracle-schema.js").oracleReport;
+          const { oracleReport: _OracleReport } = await import("../core/tribunal/oracle-schema.js");
           // Generate battle report
           battleReport = {
             rounds: PIPELINE_ROUNDS.map((stage, i) => ({
