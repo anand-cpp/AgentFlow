@@ -125,6 +125,13 @@ export async function getDocumentSymbols(client, filePath, { timeoutMs } = {}) {
   return out;
 }
 
+/**
+ * @param {any} client
+ * @param {string} filePath
+ * @param {number} line
+ * @param {number} character
+ * @param {{ timeoutMs?: number }} [opts]
+ */
 export async function getReferences(client, filePath, line, character, { timeoutMs } = {}) {
   const result = await client.request("textDocument/references", docPos(filePath, line, character), { timeoutMs });
   const items = Array.isArray(result) ? result : result ?? [];

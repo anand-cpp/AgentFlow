@@ -30,7 +30,8 @@ import { BlackboardStore, defaultBlackboardDir } from "../core/blackboard.js";
 import { resolveWorkspaceRoot } from "../core/agents/workspace.js";
 import { PROVIDERS } from "../core/gateway-server.js";
 import { fuzzyPick } from "../tui/interact.js";
-import { PIPELINE_ROUNDS, STAGE_OUTCOME, runFullTribunal } from "../core/tribunal/stage-oracle.js";
+import { PIPELINE_ROUNDS, runFullTribunal } from "../core/tribunal/stage-oracle.js";
+import { STAGE_OUTCOME } from "../core/tribunal/stage.js";
 const TTY = process.stdout.isTTY && process.stdin.isTTY;
 
 // ---- Runtime construction helpers (mirror src/commands/agent.js) ----
@@ -50,6 +51,7 @@ function makeApprover(flags) {
     };
   }
 
+  /** @type {any} */
   const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
   return async (call) => {
     if (call?.continuation) {
@@ -73,6 +75,34 @@ function makeApprover(flags) {
 }
 
 // ---- TUI State ----
+
+/**
+ * @typedef {Object} RunResult
+ * @property {boolean} contextPresent
+ * @property {string} now
+ * @property {{reachable: boolean, latency: number|null}} gateway
+ * @property {string} version
+ * @property {number} catalogueCount
+ * @property {number} reachableProbeCount
+ * @property {any[]} recent
+ * @property {any[]} probes
+ * @property {string|{code: string, message: string}|null} error
+ * @property {boolean} [completed]
+ * @property {boolean} [timedOut]
+ * @property {boolean} [cancelled]
+ * @property {string} [state]
+ * @property {number} [iterations]
+ * @property {number} [toolCalls]
+ * @property {string} [model]
+ * @property {{code: string, message: string}|null} [persistError]
+ * @property {{root: string, source: string}|null} [workspace]
+ * @property {string|null} [sessionId]
+ * @property {any[]} [toolResults]
+ * @property {number} [durationMs]
+ * @property {any} [plan]
+ * @property {any} [output]
+ * @property {string[]} [states]
+ */
 
 /** Core display state consumed by renderFrame. */
 function initialState() {
@@ -197,6 +227,9 @@ function renderOracleSummary(oracleResult) {
  * Run the agent with real-time TUI updates.
  * Manually steps through the runtime's iteration loop, updating display after each step.
  */
+/**
+ * @param {{ agentId?: string, task?: string, _sessionId?: string|null, flags?: Record<string, unknown>, config?: Record<string, unknown> }} params
+ */
 async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {}, config = {} } = {}) {
   // Build the runtime (mirroring src/commands/agent.js construction)
   const reg = new AgentRegistry(builtinSpecs());
@@ -224,8 +257,8 @@ async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {}, c
   const health = new ProviderHealth({});
   const limiter = new RollingWindowLimiter({
     limits: rateLimitsFromRegistry(PROVIDERS),
-    windowMs: config?.requestRateWindowMs,
-    maxWaitMs: config?.maxRateLimitWaitMs,
+    windowMs: Number(config?.requestRateWindowMs) || 0,
+    maxWaitMs: Number(config?.maxRateLimitWaitMs) || 0,
   });
   const usageLedger = new UsageLedger({});
 
@@ -250,7 +283,7 @@ async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {}, c
   // Session ID
   let sid = flags.session ? String(flags.session) : null;
   if (!sid) {
-    try { sid = sessions.create({ objective: task, projectRoot: workspace.root, agents: [agentId] }); } catch {
+    try { sid = sessions.create({ objective: task, projectRoot: workspace.root, agents: [agentId] }).id; } catch {
       // session unavailable is a degraded run, not a failure
     }
   }
@@ -286,6 +319,7 @@ async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {}, c
   let output = null;
   let transcript = [];
   let _continuationAttempted = false;
+  /** @type {RunResult | null} */
   let result = null;
 
   // Helper to re-render TUI
@@ -320,12 +354,7 @@ async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {}, c
       iteration = iter;
       result.iterations = iter;
 
-      // Guard: cancel/timeout/tool-call bounds
-      if (process.aborted) {
-        result.cancelled = true;
-        result.state = "cancelled";
-        break;
-      }
+      // Guard: timeout/tool-call bounds
       if (Date.now() - startedAt > bounds.timeoutMs) {
         result.timedOut = true;
         result.state = "timed_out";
@@ -530,15 +559,15 @@ export async function runTUI(_flags = {}) {
     process.stdout.write("\u001b[2J\u001b[H"); // clear
     process.stdout.write(head("Initializing agent…"));
 
-    const flags = {
+    const agentFlags = {
       model: model,
-      workspace: flags.workspace,
-      project: flags.project,
-      yes: flags.yes,
-      deny: flags.deny,
+      workspace: _flags.workspace,
+      project: _flags.project,
+      yes: _flags.yes,
+      deny: _flags.deny,
     };
 
-    const { result, blackboard, workspace } = await runAgentWithTUI({ agentId: flags.agentId || "coder", task, sessionId: flags.session, flags });
+    const { result, blackboard, _workspace } = await runAgentWithTUI({ agentId: agentFlags.agentId || "coder", task, _sessionId: agentFlags.session, flags: agentFlags });
 
     // === Arena/Tribunal Integration ===
     
@@ -549,10 +578,6 @@ export async function runTUI(_flags = {}) {
     // If we have a blackboard with tribunal data, run the full pipeline
     if (blackboard && blackboard.exists()) {
       try {
-        // Read task/goal from blackboard
-        const _bbGoal = blackboard.goal || task;
-        const _bbObjective = blackboard.objective || `agent run in ${workspace.root}`;
-        
         // Run full tribunal with mock judge
         const mockJudge = async (config, modelId, prompt, opts) => {
           // Return deterministic mock responses for each stage
@@ -647,7 +672,7 @@ export async function runTUI(_flags = {}) {
         
         // Generate battle report from oracle
         if (tribunalResult && tribunalResult.oracle) {
-          const { oracleReport: _OracleReport } = await import("../core/tribunal/oracle-schema.js");
+          await import("../core/tribunal/oracle-schema.js");
           // Generate battle report
           battleReport = {
             rounds: PIPELINE_ROUNDS.map((stage, i) => ({
