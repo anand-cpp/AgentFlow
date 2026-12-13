@@ -27,7 +27,7 @@ import { ENTRY_KIND } from "../sessions.js";
 import { SEVERITY, FINDING_SOURCE } from "../blackboard.js";
 import { resolveModelPlan, explainPlan } from "./requirements.js";
 import { buildAgentContext, renderContext } from "./context.js";
-import { runTool, OUTCOME } from "./tools.js";
+import { runTool, OUTCOME, evaluatePermission } from "./tools.js";
 import { AgentNotFoundError } from "./registry.js";
 import { WorkspaceRoot } from "./workspace.js";
 import { continueSession, PROVIDER_FAILURE, NON_IDEMPOTENT_SCOPES } from "../continuity.js";
@@ -273,6 +273,53 @@ export class AgentRuntime {
     return calls
       .filter((c) => c && typeof (c.tool ?? c.name) === "string")
       .map((c) => ({ tool: c.tool ?? c.name, args: c.args ?? c.arguments ?? {} }));
+  }
+
+  /**
+   * Resolve the model plan for an agent. Delegates to resolveModelPlan().
+   * @param {object} agent
+   * @param {object} params
+   * @returns {object}
+   */
+  resolveModelPlan(agent, params = {}) {
+    return resolveModelPlan(agent, params);
+  }
+
+  /**
+   * Build the system prompt for an agent. Delegates to buildPrompt().
+   * @param {object} agent
+   * @param {object} context
+   * @param {string} task
+   * @param {number} [iteration]
+   * @param {Array} [transcript]
+   * @returns {string}
+   */
+  buildPrompt(agent, context, task, iteration = 1, transcript = []) {
+    return buildPrompt(agent, context, task, iteration, transcript);
+  }
+
+  /**
+   * Evaluate permission for a tool call. Delegates to evaluatePermission().
+   * @param {object} agent
+   * @param {object} tool
+   * @param {object} call
+   * @param {object} [ctx]
+   * @returns {object}
+   */
+  evaluatePermission(agent, tool, call, ctx = {}) {
+    return evaluatePermission(agent, tool, call, ctx);
+  }
+
+  /**
+   * Execute a tool call. Delegates to runTool().
+   * @param {object} agent
+   * @param {object} tool
+   * @param {object} call
+   * @param {object} [ctx]
+   * @returns {Promise<object>}
+   */
+  async runTool(agent, tool, call, ctx = {}) {
+    return runTool(agent, tool, call, ctx);
   }
 
   /**
