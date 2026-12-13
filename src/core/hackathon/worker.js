@@ -29,6 +29,13 @@ const DEFAULT_TASK_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes
 
 /** Result of a worker operation. */
 class WorkerResult {
+  /**
+   * @param {{
+   *     ok?: boolean,
+   *     error?: Error|null,
+   *     data?: any|null
+   * }} [params]
+   */
   constructor({ ok, error, data } = {}) {
     this.ok = ok;
     this.error = error;
@@ -52,16 +59,18 @@ class WorkerResult {
  */
 export class WorkerRuntime {
   /**
-   * @param {string|null} workerId - worker id
-   * @param {string|null} sessionId - session id
-   * @param {Object|null} coordinator - CoordinatorRuntime reference
-   * @param {Object|null} transport - HackathonTransport
-   * @param {string} [workspaceRoot] - workspace root
-   * @param {string} [mode] - operating mode
-   * @param {number} [heartbeatIntervalMs] - heartbeat interval ms
-   * @param {number} [maxRetries] - max retries
-   * @param {number} [taskTimeoutMs] - task timeout ms
-   * @param {Object|null} eventLog - event log
+   * @param {{
+   *     workerId?: string|null,
+   *     sessionId?: string|null,
+   *     coordinator?: object|null,
+   *     transport?: object|null,
+   *     workspaceRoot?: string,
+   *     mode?: string,
+   *     heartbeatIntervalMs?: number,
+   *     maxRetries?: number,
+   *     taskTimeoutMs?: number,
+   *     eventLog?: object|null
+   * }} [params]
    */
   constructor({
     workerId = null,
