@@ -81,6 +81,9 @@ const _TASK_PRIORITY_ORDER = [
 
 /** Result of a coordinator operation. */
 class CoordinatorResult {
+  /**
+   * @param {{ ok?: boolean, error?: Error|null, data?: any|null }} [params]
+   */
   constructor({ ok, error, data } = {}) {
     this.ok = ok;
     this.error = error;
@@ -104,6 +107,20 @@ class CoordinatorResult {
  *   - Bounded concurrency
  */
 export class CoordinatorRuntime {
+  /**
+   * @param {{
+   *   stateDir?: string|null,
+   *   sessionId?: string|null,
+   *   heartbeatIntervalMs?: number,
+   *   heartbeatTimeoutMs?: number,
+   *   leaseTtlMs?: number,
+   *   maxConcurrentTasks?: number,
+   *   maxConcurrentWorkers?: number,
+   *   maxRetries?: number,
+   *   eventLog?: object|null,
+   *   bus?: object|null
+   * }} [options]
+   */
   constructor({
     stateDir = null,
     sessionId = null,
@@ -189,6 +206,15 @@ export class CoordinatorRuntime {
   }
 
   /** Start a new Hackathon session. */
+  /**
+   * @param {{
+   *     leaderId: string,
+   *     projectIdea: string,
+   *     projectRoot: string,
+   *   sessionId?: string|null,
+   *   timeBudget?: { totalDurationHours?: number, elapsedHours?: number, teammateCount?: number, reserveFraction?: number }|null
+   * }} [params]
+   */
   async startSession({
     leaderId,
     projectIdea,
@@ -256,6 +282,18 @@ export class CoordinatorRuntime {
   }
 
   /** Create an invitation for a worker to join the session. */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     ttlMs?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     ttlMs?: any
+   * }} [params]
+   */
   createInvitation({ workerId, ttlMs = 30 * 60 * 1000 } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -294,6 +332,18 @@ export class CoordinatorRuntime {
    *
    * Returns { invitations: [{ workerId, token, issuedAt, expiresAt }] }.
    * Every invitation is independent and single-use.
+   */
+    /**
+   * @param {{
+   *     workerIds?: any,
+   *     ttlMs?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     workerIds?: any,
+   *     ttlMs?: any
+   * }} [params]
    */
   createInvitations({ workerIds, ttlMs = 30 * 60 * 1000 } = {}) {
     if (!this.session) {
@@ -362,7 +412,23 @@ export class CoordinatorRuntime {
   }
 
   /** Register an authenticated worker. Validates the invitation token. */
-  async registerWorker({ workerId, token, capabilities = [], transport = null } = {}) {
+  async   /**
+   * @param {{
+   *     workerId?: any,
+   *     token?: any,
+   *     capabilities?: any,
+   *     transport?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     token?: any,
+   *     capabilities?: any,
+   *     transport?: any
+   * }} [params]
+   */
+  registerWorker({ workerId, token, capabilities = [], transport = null } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -446,6 +512,18 @@ export class CoordinatorRuntime {
   }
 
   /** Record a worker heartbeat. Updates lastHeartbeat and resets the monitor. */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     payload?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     payload?: any
+   * }} [params]
+   */
   heartbeat({ workerId, payload = {} } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -471,6 +549,16 @@ export class CoordinatorRuntime {
 
   /** Mark a worker as disconnected. Leases are NOT immediately revoked —
    *  offline work is allowed and reconciled on reconnection. */
+    /**
+   * @param {{
+   *     workerId?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     workerId?: any
+   * }} [params]
+   */
   workerDisconnected({ workerId } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -493,7 +581,21 @@ export class CoordinatorRuntime {
   }
 
   /** Mark a worker as reconnected. Reconcile state and resume heartbeat monitoring. */
-  async workerReconnected({ workerId, capabilities = [], transport = null } = {}) {
+  async   /**
+   * @param {{
+   *     workerId?: any,
+   *     capabilities?: any,
+   *     transport?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     capabilities?: any,
+   *     transport?: any
+   * }} [params]
+   */
+  workerReconnected({ workerId, capabilities = [], transport = null } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -533,6 +635,16 @@ export class CoordinatorRuntime {
   }
 
   /** Revoke a worker (permanent disconnection). Revoke all its leases. */
+    /**
+   * @param {{
+   *     workerId?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     workerId?: any
+   * }} [params]
+   */
   revokeWorker({ workerId } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -558,6 +670,18 @@ export class CoordinatorRuntime {
   }
 
   /** Approve a device for project-task access. Requires explicit Admin approval. */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     approvedBy?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     approvedBy?: any
+   * }} [params]
+   */
   approveDevice({ workerId, approvedBy } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -590,6 +714,20 @@ export class CoordinatorRuntime {
   }
 
   /** Reject a device (deny project-task access). */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     rejectedBy?: any,
+   *     reason?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     rejectedBy?: any,
+   *     reason?: any
+   * }} [params]
+   */
   rejectDevice({ workerId, rejectedBy, reason } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -621,6 +759,20 @@ export class CoordinatorRuntime {
   }
 
   /** Revoke a device (immediate isolation). Also revokes the worker. */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     revokedBy?: any,
+   *     reason?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     workerId?: any,
+   *     revokedBy?: any,
+   *     reason?: any
+   * }} [params]
+   */
   revokeDevice({ workerId, revokedBy, reason } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -732,7 +884,19 @@ export class CoordinatorRuntime {
    * Validates: contract exists, worker is registered and connected,
    * capabilities match, dependencies are satisfied, lease can be acquired.
    */
-  async dispatchTask({ taskId, workerId } = {}) {
+  async   /**
+   * @param {{
+   *     taskId?: any,
+   *     workerId?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     taskId?: any,
+   *     workerId?: any
+   * }} [params]
+   */
+  dispatchTask({ taskId, workerId } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -838,7 +1002,19 @@ export class CoordinatorRuntime {
   }
 
   /** Worker accepts a dispatched task. Validates ownership and lease. */
-  async acceptTask({ taskId, workerId } = {}) {
+  async   /**
+   * @param {{
+   *     taskId?: any,
+   *     workerId?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     taskId?: any,
+   *     workerId?: any
+   * }} [params]
+   */
+  acceptTask({ taskId, workerId } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -886,7 +1062,19 @@ export class CoordinatorRuntime {
   }
 
   /** Worker reports task started. Validates ownership and lease. */
-  async taskStarted({ taskId, workerId } = {}) {
+  async   /**
+   * @param {{
+   *     taskId?: any,
+   *     workerId?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     taskId?: any,
+   *     workerId?: any
+   * }} [params]
+   */
+  taskStarted({ taskId, workerId } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -933,7 +1121,23 @@ export class CoordinatorRuntime {
   }
 
   /** Worker reports progress on a task. */
-  async taskProgress({ taskId, workerId, progress, evidence = [] } = {}) {
+  async   /**
+   * @param {{
+   *     taskId?: any,
+   *     workerId?: any,
+   *     progress?: any,
+   *     evidence?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     taskId?: any,
+   *     workerId?: any,
+   *     progress?: any,
+   *     evidence?: any
+   * }} [params]
+   */
+  taskProgress({ taskId, workerId, progress, evidence = [] } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -978,7 +1182,23 @@ export class CoordinatorRuntime {
    * treated as independently verified — it is marked COMPLETED pending
    * supervisor verification (Phase 3).
    */
-  async completeTask({ taskId, workerId, evidence = [], testResults = [] } = {}) {
+  async   /**
+   * @param {{
+   *     taskId?: any,
+   *     workerId?: any,
+   *     evidence?: any,
+   *     testResults?: any
+   * }} [params]
+   */
+    /**
+   * @param {{
+   *     taskId?: any,
+   *     workerId?: any,
+   *     evidence?: any,
+   *     testResults?: any
+   * }} [params]
+   */
+  completeTask({ taskId, workerId, evidence = [], testResults = [] } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
