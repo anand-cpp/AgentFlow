@@ -57,17 +57,20 @@ const TASK_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
 
 /**
  * Create a new Hackathon session owned by `leaderId`.
- * @param {string} leaderId - session leader id
- * @param {string} projectIdea - project idea description
- * @param {string} projectRoot - project root directory
- * @param {string|null} [sessionId] - optional session id
- * @param {Object|null} [timeBudget] - time budget config
- * @param {number} [timeBudget.totalDurationHours] - total duration hours
- * @param {number} [timeBudget.elapsedHours] - elapsed hours
- * @param {number} [timeBudget.teammateCount] - teammate count
- * @param {number} [timeBudget.reserveFraction] - reserve fraction
- * @returns {Object} session record
- */
+ * @param {{
+   *   leaderId?: string,
+   *   projectIdea?: string,
+   *   projectRoot?: string,
+   *   sessionId?: string|null,
+   *   timeBudget?: {
+   *     totalDurationHours?: number,
+   *     elapsedHours?: number,
+   *     teammateCount?: number,
+   *     reserveFraction?: number
+   *   }|null
+   * }} [params]
+   * @returns {Object} session record
+   */
 export function createSession({
   leaderId,
   projectIdea,
@@ -168,11 +171,13 @@ export function validateSession(session) {
 /** Worker record. */
 /**
  * Create a worker record.
- * @param {string} workerId - worker id
- * @param {string|null} [invitationToken] - invitation token
- * @param {string[]} [capabilities] - worker capabilities
- * @returns {Object} worker record
- */
+ * @param {{
+   *   workerId?: string,
+   *   invitationToken?: string|null,
+   *   capabilities?: string[]
+   * }} [params]
+   * @returns {Object} worker record
+   */
 export function createWorkerRecord({ workerId, invitationToken, capabilities = [] } = {}) {
   if (!WORKER_ID_RE.test(workerId)) throw new Error("invalid workerId");
   return {
@@ -194,25 +199,25 @@ export function createWorkerRecord({ workerId, invitationToken, capabilities = [
 
 /**
  * Task record.
- * @param {string} taskId - task id
- * @param {string} title - task title
- * @param {string} objective - task objective
- * @param {string|null} [assignedWorkerId] - assigned worker id
- * @param {string[]} [requiredCapabilities] - required capabilities
- * @param {Object} [inputs] - task inputs
- * @param {Object} [expectedOutputs] - expected outputs
- * @param {string[]} [filesOwned] - files owned by this task
- * @param {string[]} [dependencies] - task dependencies
- * @param {string[]} [interfaceContracts] - interface contracts
- * @param {string[]} [acceptanceCriteria] - acceptance criteria
- * @param {string[]} [requiredTests] - required tests
- * @param {string[]} [securityRestrictions] - security restrictions
- * @param {string} [priority] - task priority
- * @param {Object} [retryPolicy] - retry policy
- * @param {number} [retryPolicy.maxRetries] - max retries
- * @param {number} [retryPolicy.backoffMs] - backoff ms
- * @returns {Object} task record
- */
+ * @param {{
+   *   taskId?: string,
+   *   title?: string,
+   *   objective?: string,
+   *   assignedWorkerId?: string|null,
+   *   requiredCapabilities?: string[],
+   *   inputs?: Object,
+   *   expectedOutputs?: Object,
+   *   filesOwned?: string[],
+   *   dependencies?: string[],
+   *   interfaceContracts?: string[],
+   *   acceptanceCriteria?: string[],
+   *   requiredTests?: string[],
+   *   securityRestrictions?: string[],
+   *   priority?: string,
+   *   retryPolicy?: { maxRetries?: number, backoffMs?: number }
+   * }} [params]
+   * @returns {Object} task record
+   */
 export function createTaskRecord({
   taskId,
   title,
@@ -261,6 +266,15 @@ export function createTaskRecord({
 }
 
 /** Lease record. */
+/**
+ * @param {{
+   *   leaseId?: string,
+   *   taskId?: string|null,
+   *   workerId?: string|null,
+   *   expiresAt?: string|null
+   * }} [params]
+   * @returns {Object} lease record
+   */
 export function createLeaseRecord({ leaseId, taskId, workerId, expiresAt } = {}) {
   if (!leaseId) throw new Error("lease requires an id");
   return {
@@ -278,17 +292,19 @@ export function createLeaseRecord({ leaseId, taskId, workerId, expiresAt } = {})
 
 /**
  * Integration risk record.
- * @param {string} riskId - risk id
- * @param {string} severity - risk severity
- * @param {string} description - risk description
- * @param {Array} [evidence] - evidence array
- * @param {string[]} [affectedWorkers] - affected worker ids
- * @param {string[]} [affectedTasks] - affected task ids
- * @param {string[]} [affectedContracts] - affected contract ids
- * @param {string} [status] - risk status
- * @param {string|null} [recommendedAction] - recommended action
- * @returns {Object} risk record
- */
+ * @param {{
+   *   riskId?: string,
+   *   severity?: string,
+   *   description?: string,
+   *   evidence?: Array,
+   *   affectedWorkers?: string[],
+   *   affectedTasks?: string[],
+   *   affectedContracts?: string[],
+   *   status?: string,
+   *   recommendedAction?: string|null
+   * }} [params]
+   * @returns {Object} risk record
+   */
 export function createRiskRecord({
   riskId,
   severity,
@@ -338,11 +354,13 @@ export function loadSession(stateDir, sessionId) {
 /** Generate a short-lived invitation token for a worker. */
 /**
  * Generate a short-lived invitation token for a worker.
- * @param {string} sessionId - session id
- * @param {string} workerId - worker id
- * @param {number} [ttlMs=1800000] - token TTL in ms
- * @returns {string} invitation token hash
- */
+ * @param {{
+   *   sessionId?: string,
+   *   workerId?: string,
+   *   ttlMs?: number
+   * }} [params]
+   * @returns {string} invitation token hash
+   */
 export function createInvitationToken({ sessionId, workerId, ttlMs = 30 * 60 * 1000 } = {}) {
   if (!sessionId || !workerId) throw new Error("sessionId and workerId required");
   const payload = { sessionId, workerId, iat: Date.now(), exp: Date.now() + ttlMs };
@@ -350,6 +368,15 @@ export function createInvitationToken({ sessionId, workerId, ttlMs = 30 * 60 * 1
 }
 
 /** Validate an invitation token. Returns { ok, workerId, expired }. */
+/**
+ * @param {string} token - invitation token
+ * @param {{
+   *   _sessionId?: string|null,
+   *   _workerId?: string|null,
+   *   _now?: number
+   * }} [ctx]
+   * @returns {{ ok: boolean, reason?: string, workerId?: string|null, expired?: boolean }}
+   */
 export function validateInvitationToken(token, { _sessionId, _workerId, _now = Date.now() } = {}) {
   if (!token) return { ok: false, reason: "missing token" };
   // Token is a hash; we cannot reverse it. Callers must compare against the
