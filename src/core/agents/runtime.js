@@ -323,6 +323,52 @@ export class AgentRuntime {
   }
 
   /**
+   * Route a model request through the provider cascade.
+   * @param {{ agent: object, context: object, task: string, catalogue: any[], hints: object, config: object, bounds: object, signal: any, onAttempt: Function }} params
+   * @returns {Promise<object>}
+   */
+  async route({ agent, context, task, catalogue, hints, _config, bounds, signal, onAttempt }) {
+    const plan = resolveModelPlan(agent, {
+      catalogue,
+      hints,
+      preferFree: true,
+      allowPaidFallback: false,
+    });
+
+    const byRetries = agent.failure.maxRetries + 1;
+    const maxAttempts =
+      agent.routing.maxAttempts > 0 ? Math.min(agent.routing.maxAttempts, byRetries) : byRetries;
+    let modelsInTiers = 0;
+    for (const tier of plan.tiers) modelsInTiers += tier.models.length;
+    const tiers =
+      maxAttempts >= modelsInTiers
+        ? plan.tiers
+        : capTiers(plan.tiers, maxAttempts);
+
+    const currentPrompt = buildPrompt(agent, context, task, 1);
+
+    const router = new Router({
+      tiers,
+      execute: (modelId, { signal: s }) =>
+        this.complete(this.config, modelId, currentPrompt, {
+          timeoutMs: bounds.timeoutMs,
+          system: renderSystemPrompt(agent, context),
+          maxTokens: agent.model.maxTokens,
+          temperature: agent.model.temperature,
+          signal: s,
+        }),
+      log: this.log,
+      now: this.now,
+      providerHealth: this.providerHealth,
+      limiter: this.limiter,
+      limiterWaitMs: this.config?.maxRateLimitWaitMs,
+      ledger: this.usageLedger,
+    });
+
+    return router.route({ signal, onAttempt });
+  }
+
+  /**
    * Execute the tool calls a model asked for.
    *
    * Returns `{ message, code }` to stop the loop, or null to continue. `code` is

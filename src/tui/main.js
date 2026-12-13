@@ -41,6 +41,7 @@ function makeApprover(flags) {
     };
   }
 
+  /** @type {any} */
   const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
   return async (call) => {
     if (call?.continuation) {
@@ -75,6 +76,34 @@ function initialState() {
     error: "",
   };
 }
+
+/**
+ * @typedef {Object} RunResult
+ * @property {boolean} contextPresent
+ * @property {string} now
+ * @property {{reachable: boolean, latency: number|null}} gateway
+ * @property {string} version
+ * @property {number} catalogueCount
+ * @property {number} reachableProbeCount
+ * @property {any[]} recent
+ * @property {any[]} probes
+ * @property {string | {code: string, message: string} | null} error
+ * @property {boolean} [completed]
+ * @property {boolean} [timedOut]
+ * @property {boolean} [cancelled]
+ * @property {string} [state]
+ * @property {number} [iterations]
+ * @property {number} [toolCalls]
+ * @property {string} [model]
+ * @property {{code: string, message: string}|null} [persistError]
+ * @property {{root: string, source: string}|null} [workspace]
+ * @property {string|null} [sessionId]
+ * @property {any[]} [toolResults]
+ * @property {number} [durationMs]
+ * @property {any} [plan]
+ * @property {any} [output]
+ * @property {string[]} [states]
+ */
 
 function resultState(result) {
   const facts = [];
@@ -266,6 +295,9 @@ function _renderOracleSummary(oracleResult) {
  * Run the agent with real-time TUI updates.
  * Manually steps through the runtime's iteration loop, updating display after each step.
  */
+/**
+ * @param {{ agentId?: string, task?: string, _sessionId?: string|null, flags?: { workspace?: string, project?: string, "blackboard-dir"?: string, yes?: boolean, deny?: boolean, session?: string, model?: string } }} params
+ */
 async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {} } = {}) {
   const reg = new AgentRegistry(builtinSpecs());
   const agent = reg.get(agentId);
@@ -326,7 +358,7 @@ async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {} } 
   let sid = flags.session ? String(flags.session) : null;
   if (!sid) {
     try {
-      sid = sessions.create({ objective: task, projectRoot: workspace.root, agents: [agentId] });
+      sid = sessions.create({ objective: task, projectRoot: workspace.root, agents: [agentId] }).id;
     } catch {
       /* session unavailable is a degraded run, not a failure */
     }
@@ -358,6 +390,7 @@ async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {} } 
   let output = null;
   let transcript = [];
   let _continuationAttempted = false;
+  /** @type {RunResult | null} */
   let result = null;
 
   function _renderTUI() {
@@ -369,8 +402,7 @@ async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {} } 
   }
 
   try {
-    const _boardSummary =
-      typeof blackboard.get === "function" ? blackboard.get() : blackboard.summary?.() || {};
+    const _boardSummary = blackboard.summary?.() || {};
     const context = buildAgentContext({
       agent,
       blackboard,
@@ -394,11 +426,6 @@ async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {} } 
       iteration = iter;
       result.iterations = iter;
 
-      if (process.aborted) {
-        result.cancelled = true;
-        result.state = "cancelled";
-        break;
-      }
       if (Date.now() - startedAt > bounds.timeoutMs) {
         result.timedOut = true;
         result.state = "timed_out";
@@ -415,6 +442,13 @@ async function runAgentWithTUI({ agentId, task, _sessionId = null, flags = {} } 
       let receipt;
       try {
         receipt = await runtime.route({
+          agent,
+          context,
+          task,
+          catalogue,
+          hints: modelHints(config),
+          config,
+          bounds,
           signal: null,
           onAttempt: () => {},
         });
@@ -542,6 +576,7 @@ export async function runTUI(flags = {}) {
 
   process.stdout.write("\u001b[?1049h\u001b[2J");
 
+  /** @type {any} */
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
   rl.resume();
 
@@ -561,7 +596,6 @@ export async function runTUI(flags = {}) {
     if (modelDialogSpec) {
       const { value } = await selectFromList(modelDialogSpec.items, {
         title: "Select model",
-        prompt: "Search models (or press Enter to use default):",
       });
       selectedModel = value;
     }
@@ -611,9 +645,6 @@ export async function runTUI(flags = {}) {
 
     if (blackboard && blackboard.exists()) {
       try {
-        const _bbGoal = blackboard.goal || task;
-        const _bbObjective = blackboard.objective || `agent run in ${workspace.root}`;
-
         const mockJudge = async (_config, modelId, prompt, opts) => {
           const system = opts?.system ?? "";
 
