@@ -26,6 +26,10 @@ const PATTERNS = [
   { name: "bearer", re: /\b[Bb]earer\s+[A-Za-z0-9._~+/-]{16,}=*/g, mask: "Bearer ***" },
   { name: "x-api-key", re: /\bx-api-key\s*[:=]\s*[A-Za-z0-9._~+/-]{12,}/gi, mask: "x-api-key: ***" },
   { name: "query-secret", re: /([?&](?:key|api_key|apikey|access_token|token|secret|password)=)[^&\s"']{8,}/gi, mask: "$1***" },
+  // Short passwords (6-11 chars) are redacted before the general assignment
+  // pattern so they are caught without re-masking already-masked values like
+  // `GOCSPX-***` (11 chars) which the general pattern must not touch.
+  { name: "short-password", re: /\bpassword\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{6,11})["']?/gi, mask: (m) => m.replace(/([:=]\s*["']?)[A-Za-z0-9._~+/-]{6,11}/, "$1***") },
   { name: "assignment", re: /\b(?:api[_-]?key|client[_-]?secret|password|passwd|secret|token)\b\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})["']?/gi,
     mask: (m) => m.replace(/([:=]\s*["']?)[A-Za-z0-9._~+/-]{12,}/, "$1***") },
 ];
