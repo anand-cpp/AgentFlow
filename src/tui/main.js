@@ -32,6 +32,7 @@ import { PROVIDERS } from "../core/gateway-server.js";
 import { fuzzyPick } from "../tui/interact.js";
 import { PIPELINE_ROUNDS, runFullTribunal } from "../core/tribunal/stage-oracle.js";
 import { STAGE_OUTCOME } from "../core/tribunal/stage.js";
+import { openAudit } from "../core/tribunal/tribunal-audit.js";
 const TTY = process.stdout.isTTY && process.stdin.isTTY;
 
 // ---- Runtime construction helpers (mirror src/commands/agent.js) ----
@@ -567,7 +568,7 @@ export async function runTUI(_flags = {}) {
       deny: _flags.deny,
     };
 
-    const { result, blackboard, _workspace } = await runAgentWithTUI({ agentId: agentFlags.agentId || "coder", task, _sessionId: agentFlags.session, flags: agentFlags });
+    const { result, blackboard, workspace } = await runAgentWithTUI({ agentId: agentFlags.agentId || "coder", task, _sessionId: agentFlags.session, flags: agentFlags });
 
     // === Arena/Tribunal Integration ===
     
@@ -659,16 +660,24 @@ export async function runTUI(_flags = {}) {
           return { text: "{}" };
         };
         
-        // Run full tribunal pipeline
-        tribunalResult = await runFullTribunal({
-          proposals: [
-            { id: "p1", model: model, approach: "approach A" },
-            { id: "p2", model: model, approach: "approach B" },
-          ],
-          completeFn: mockJudge,
-          modelId: model,
-          domain: "code",
-        });
+        // Run full tribunal pipeline with a durable JSONL audit stream.
+        // The audit is a record, not a gate: a failed append never stops a run.
+        const taskId = String(task).slice(0, 80);
+        const audit = openAudit(taskId, workspace ? workspace.root : undefined);
+        try {
+          tribunalResult = await runFullTribunal({
+            proposals: [
+              { id: "p1", model: model, approach: "approach A" },
+              { id: "p2", model: model, approach: "approach B" },
+            ],
+            completeFn: mockJudge,
+            modelId: model,
+            domain: "code",
+            options: { audit: { append: audit.append } },
+          });
+        } finally {
+          audit.close();
+        }
         
         // Generate battle report from oracle
         if (tribunalResult && tribunalResult.oracle) {
