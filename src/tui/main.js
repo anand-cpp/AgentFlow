@@ -1,7 +1,7 @@
 // Original AgentFlow terminal — unified coding-agent TUI.
 //
 import readline from "node:readline";
-import { bold, dim, green, red, yellow, width, truncate, head, interpretChoice, terminalWidth, cyan } from "../cli/ui.js";
+import { bold, dim, green, red, yellow, width, truncate, heading, terminalWidth, cyan } from "../cli/ui.js";
 import { AgentRuntime } from "../core/agents/runtime.js";
 import { AgentRegistry } from "../core/agents/registry.js";
 import { builtinSpecs } from "../core/agents/definitions.js";
@@ -15,6 +15,7 @@ import { BlackboardStore, defaultBlackboardDir } from "../core/blackboard.js";
 import { resolveWorkspaceRoot } from "../core/agents/workspace.js";
 import { PROVIDERS } from "../core/gateway-server.js";
 import { selectFromList } from "../tui/interact.js";
+import { interpretChoice } from "../tui/approval.js";
 import { PIPELINE_ROUNDS, runFullTribunal } from "../core/tribunal/stage-oracle.js";
 import { STAGE_OUTCOME } from "../core/tribunal/stage.js";
 import { openAudit } from "../core/tribunal/tribunal-audit.js";
@@ -581,7 +582,7 @@ export async function runTUI(flags = {}) {
     });
 
     process.stdout.write("\u001b[2J\u001b[H");
-    process.stdout.write(head("Initializing agent…"));
+    process.stdout.write(heading("Initializing agent…"));
 
     const tuiFlags = {
       model: model,
