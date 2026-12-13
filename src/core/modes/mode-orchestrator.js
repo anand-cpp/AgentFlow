@@ -16,6 +16,19 @@
 
 /** Outcome of one delegated subtask. */
 export class SubtaskResult {
+  /**
+   * @param {{
+   *   subtaskId?: string|null,
+   *   agentId?: string|null,
+   *   task?: string|null,
+   *   state?: string|null,
+   *   output?: any|null,
+   *   error?: Error|null,
+   *   toolCalls?: number,
+   *   iterations?: number,
+   *   durationMs?: number
+   * }} [params]
+   */
   constructor({
     subtaskId = null,
     agentId = null,
@@ -60,6 +73,21 @@ export class SubtaskResult {
 
 /** Orchestration result: aggregated subtask results + verification. */
 export class OrchestrationResult {
+  /**
+   * @param {{
+   *   task?: string|null,
+   *   mode?: string,
+   *   subtasks?: any[],
+   *   state?: string|null,
+   *   output?: any|null,
+   *   error?: Error|null,
+   *   totalToolCalls?: number,
+   *   totalIterations?: number,
+   *   durationMs?: number,
+   *   conflicts?: any[],
+   *   verification?: any|null
+   * }} [params]
+   */
   constructor({
     task = null,
     mode = "orchestrate",
@@ -121,6 +149,14 @@ export class OrchestrationResult {
  * registry and the same mode policy. Subtasks run sequentially.
  */
 export class ModeOrchestrator {
+  /**
+   * @param {{
+   *   modeRuntime?: object,
+   *   eventLog?: object|null,
+   *   maxSubagents?: number,
+   *   approver?: object|null
+   * }} [options]
+   */
   constructor({
     modeRuntime,
     eventLog = null,
@@ -139,6 +175,13 @@ export class ModeOrchestrator {
    * subtask with an appropriate worker agent.
    *
    * Returns an OrchestrationResult with aggregated results.
+   *
+   * @param {{
+   *   task?: string,
+   *   sessionId?: string|null,
+   *   agentId?: string,
+   *   modePolicy?: object|null
+   * }} [params]
    */
   async orchestrate({ task, sessionId = null, agentId = "planner", modePolicy = null } = {}) {
     const startedAt = Date.now();
