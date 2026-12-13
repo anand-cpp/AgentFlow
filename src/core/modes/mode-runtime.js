@@ -91,6 +91,27 @@ function buildModelRequirements(modePolicy) {
  * policy to the agent's tool policy, bounds, and model requirements.
  */
 class ModeRuntime {
+  /**
+   * @param {{
+   *   modeRegistry?: object,
+   *   complete?: Function,
+   *   catalogue?: any[],
+   *   hints?: object,
+   *   log?: object,
+   *   now?: () => number,
+   *   approver?: object|null,
+   *   blackboard?: object|null,
+   *   sessions?: object|null,
+   *   providerHealth?: object|null,
+   *   limiter?: object|null,
+   *   usageLedger?: object|null,
+   *   guards?: any[]|null,
+   *   config?: object|null,
+   *   workspaceRoot?: object|string|null,
+   *   lspBridge?: object|null,
+   *   plugins?: object|null
+   * }} [options]
+   */
   constructor({
     modeRegistry,
     complete,
@@ -178,9 +199,11 @@ class ModeRuntime {
     });
 
     // Attach mode metadata to the runtime for inspection.
-    runtime._mode = mode;
-    runtime._modePolicy = policy;
-    runtime._agentRegistry = reg;
+    /** @type {any} */
+    const rt = runtime;
+    rt._mode = mode;
+    rt._modePolicy = policy;
+    rt._agentRegistry = reg;
 
     this._runtime = runtime;
     return runtime;
