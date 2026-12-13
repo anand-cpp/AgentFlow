@@ -4,7 +4,6 @@
 // dispatch table is the surface a user reaches, including the error paths.
 
 import test from "node:test";
-import path from "node:path";
 import assert from "node:assert/strict";
 
 import { openWorkspace, dispatchGit, gitSlash } from "../../src/commands/git.js";
