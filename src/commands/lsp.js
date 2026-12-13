@@ -12,7 +12,7 @@ import path from "node:path";
 import { defineCommand } from "../cli/registry.js";
 import { LspClient, pathToUri } from "../core/lsp/client.js";
 import { LspDiagnosticsManager, severityLabel } from "../core/lsp/diagnostics.js";
-import { getHover, getDefinition, getReferences } from "../core/lsp/capabilities.js";
+import { getHover, getDefinition, getCompletions, getDocumentSymbols, getReferences } from "../core/lsp/capabilities.js";
 import { getServerForFile, detectInstalledServers } from "../core/lsp/registry.js";
 import { bold, cyan, dim, green, heading, red, yellow } from "../cli/ui.js";
 
@@ -102,7 +102,7 @@ export async function dispatchLsp(root, tokens) {
     return { ok: true, text: lspCommand.usage, data: { usage: lspCommand.usage } };
   }
 
-  if (!["diagnostics", "hover", "definition", "references"].includes(sub)) {
+  if (!["diagnostics", "hover", "definition", "references", "completions", "symbols"].includes(sub)) {
     return { ok: false, text: red(`unknown lsp subcommand: ${sub}`), data: { error: `unknown subcommand: ${sub}` } };
   }
 
@@ -163,6 +163,32 @@ export async function dispatchLsp(root, tokens) {
       return { ok: true, text, data: { count: out.length, locations: out } };
     }
 
+    if (sub === "completions") {
+      const items = await withServer(target.server, root, ({ client }) => {
+        client.didOpen(target.abs, fs.readFileSync(target.abs, "utf8"));
+        return getCompletions(client, target.abs, line - 1, column - 1);
+      });
+      const text = items.length
+        ? items.map((i) => `${cyan(i.label)} ${dim(i.detail ?? "")}`).join("\n")
+        : dim("no completions");
+      return { ok: true, text, data: { count: items.length, items } };
+    }
+
+    if (sub === "symbols") {
+      const items = await withServer(target.server, root, ({ client }) => {
+        client.didOpen(target.abs, fs.readFileSync(target.abs, "utf8"));
+        return getDocumentSymbols(client, target.abs);
+      });
+      const text = items.length
+        ? items.map((i) => {
+            const container = i.container ? ` [${i.container}]` : "";
+            return `${cyan(i.name)}${dim(container)}`;
+          })
+          .join("\n")
+        : dim("no symbols");
+      return { ok: true, text, data: { count: items.length, items } };
+    }
+
     return { ok: false, text: red(`unknown lsp subcommand: ${sub}`), data: { error: `unknown subcommand: ${sub}` } };
   } catch (err) {
     const message = err?.message ?? String(err);
@@ -183,13 +209,15 @@ export async function lspSlash(arg, { root }) {
 }
 
 export const lspCommand = defineCommand("lsp", {
-  summary: "query a language server: status, diagnostics, hover, definition, references",
+  summary: "query a language server: status, diagnostics, hover, definition, references, completions, symbols",
   valueFlags: ["project"],
   usage: `aflow lsp status
   aflow lsp diagnostics <file>
   aflow lsp hover <file> <line> <column>
   aflow lsp definition <file> <line> <column>
   aflow lsp references <file> <line> <column>
+  aflow lsp completions <file> <line> <column>
+  aflow lsp symbols <file>
 
 Start the registered language server for a file, ask one question, and stop it.
 Lines and columns are 1-based. Servers are looked up by file extension; a
