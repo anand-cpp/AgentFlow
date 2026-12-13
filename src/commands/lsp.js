@@ -12,7 +12,7 @@ import path from "node:path";
 import { defineCommand } from "../cli/registry.js";
 import { LspClient, pathToUri } from "../core/lsp/client.js";
 import { LspDiagnosticsManager, severityLabel } from "../core/lsp/diagnostics.js";
-import { getHover, getDefinition } from "../core/lsp/capabilities.js";
+import { getHover, getDefinition, getReferences } from "../core/lsp/capabilities.js";
 import { getServerForFile, detectInstalledServers } from "../core/lsp/registry.js";
 import { bold, cyan, dim, green, heading, red, yellow } from "../cli/ui.js";
 
@@ -102,7 +102,7 @@ export async function dispatchLsp(root, tokens) {
     return { ok: true, text: lspCommand.usage, data: { usage: lspCommand.usage } };
   }
 
-  if (!["diagnostics", "hover", "definition"].includes(sub)) {
+  if (!["diagnostics", "hover", "definition", "references"].includes(sub)) {
     return { ok: false, text: red(`unknown lsp subcommand: ${sub}`), data: { error: `unknown subcommand: ${sub}` } };
   }
 
@@ -151,6 +151,18 @@ export async function dispatchLsp(root, tokens) {
       return { ok: true, text, data: { count: out.length, locations: out } };
     }
 
+    if (sub === "references") {
+      const locations = await withServer(target.server, root, ({ client }) => {
+        client.didOpen(target.abs, fs.readFileSync(target.abs, "utf8"));
+        return getReferences(client, target.abs, line - 1, column - 1);
+      });
+      const out = locations.map((l) => ({ file: rel(l.file), line: l.line + 1, character: l.character + 1 }));
+      const text = out.length
+        ? out.map((l) => `${cyan(l.file)}:${l.line}:${l.character}`).join("\n")
+        : dim("no references found");
+      return { ok: true, text, data: { count: out.length, locations: out } };
+    }
+
     return { ok: false, text: red(`unknown lsp subcommand: ${sub}`), data: { error: `unknown subcommand: ${sub}` } };
   } catch (err) {
     const message = err?.message ?? String(err);
@@ -171,12 +183,13 @@ export async function lspSlash(arg, { root }) {
 }
 
 export const lspCommand = defineCommand("lsp", {
-  summary: "query a language server: status, diagnostics, hover, definition",
+  summary: "query a language server: status, diagnostics, hover, definition, references",
   valueFlags: ["project"],
   usage: `aflow lsp status
   aflow lsp diagnostics <file>
   aflow lsp hover <file> <line> <column>
   aflow lsp definition <file> <line> <column>
+  aflow lsp references <file> <line> <column>
 
 Start the registered language server for a file, ask one question, and stop it.
 Lines and columns are 1-based. Servers are looked up by file extension; a
