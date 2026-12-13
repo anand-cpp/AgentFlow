@@ -38,6 +38,15 @@ export class GitHubResult {
  * All operations require explicit authorization and are audited.
  */
 export class GitHubIntegration {
+  /**
+   * @param {{
+   *     token?: string|null,
+   *     owner?: string|null,
+   *     repo?: string|null,
+   *     baseUrl?: string,
+   *     sessionId?: string|null
+   * }} [params]
+   */
   constructor({
     token = null,
     owner = null,
@@ -111,6 +120,14 @@ export class GitHubIntegration {
   }
 
   /** Create or initialize the shared repository. Requires user authorization. */
+  /**
+   * @param {{
+   *     owner?: string,
+   *     repo?: string,
+   *     private?: boolean,
+   *     autoInit?: boolean
+   * }} [params]
+   */
   async initializeRepository({ owner, repo, private: isPrivate = true, autoInit = true } = {}) {
     if (!this.token) {
       return GitHubResult.err(new Error("GitHub token required for repository creation"));
