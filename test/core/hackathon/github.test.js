@@ -63,4 +63,25 @@ describe("GitHubIntegration", () => {
     assert.strictEqual(result.data.authenticated, false);
     assert.strictEqual(result.data.canCreateRepo, false);
   });
+
+  it("worker branch cache returns same instance for same worker", () => {
+    const gh = new GitHubIntegration({
+      token: "t", owner: "o", repo: "r", sessionId: "hk-abc123",
+    });
+    const b1 = gh.getWorkerBranch("worker-1");
+    const b2 = gh.getWorkerBranch("worker-1");
+    assert.strictEqual(b1, b2);
+    assert.strictEqual(b1, "hackathon/hk-abc123/worker-worker-1");
+  });
+
+  it("different workers get different branch names", () => {
+    const gh = new GitHubIntegration({
+      token: "t", owner: "o", repo: "r", sessionId: "hk-abc123",
+    });
+    const b1 = gh.getWorkerBranch("alice");
+    const b2 = gh.getWorkerBranch("bob");
+    assert.strictEqual(b1, "hackathon/hk-abc123/worker-alice");
+    assert.strictEqual(b2, "hackathon/hk-abc123/worker-bob");
+    assert.notStrictEqual(b1, b2);
+  });
 });
