@@ -35,6 +35,13 @@ class ExecutorResult {
    *     data?: any
    * }} [params]
    */
+  /**
+   * @param {{
+   *     ok?: any
+   *     error?: any
+   *     data?: any
+   * }} [params]
+   */
   constructor({ ok, error, data } = {}) {
     this.ok = ok;
     this.error = error;
@@ -226,6 +233,14 @@ export class SessionExecutor {
    *     testResults?: any
    * }} [params]
    */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     workerId?: any
+   *     evidence?: any
+   *     testResults?: any
+   * }} [params]
+   */
   async onTaskCompleted({ taskId, workerId, evidence, testResults } = {}) {
     if (!this.coordinator) {
       return ExecutorResult.err(new Error("no coordinator"));
@@ -262,6 +277,14 @@ export class SessionExecutor {
   }
 
   /** Process a task failure event from a worker. */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     workerId?: any
+   *     error?: any
+   *     evidence?: any
+   * }} [params]
+   */
   /**
    * @param {{
    *     taskId?: any

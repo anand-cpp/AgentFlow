@@ -27,6 +27,16 @@ export class CheckResult {
    *     critical?: any
    * }} [params]
    */
+  /**
+   * @param {{
+   *     name?: any
+   *     status?: any
+   *     value?: any
+   *     detail?: any
+   *     error?: any
+   *     critical?: any
+   * }} [params]
+   */
   constructor({ name, status, value, detail, error, critical } = {}) {
     this.name = name;
     this.status = status; // "pass" | "fail" | "warn" | "skip"
