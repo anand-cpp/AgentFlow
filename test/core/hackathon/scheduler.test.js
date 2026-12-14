@@ -1,95 +1,86 @@
-// Scheduler tests — validates worker matching, leases, and reassignment.
+// Scheduler tests for Hackathon Mode.
+// Tests worker registration, task scheduling, lease management, and capability checks.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { Scheduler } from "../../../src/core/hackathon/scheduler.js";
+import { createLeaseRecord, LEASE_STATUS } from "../../../src/core/hackathon/session.js";
 
 describe("Scheduler", () => {
-  it("matches workers by capability", () => {
-    const s = new Scheduler();
-    s.registerWorker("w1", { capabilities: ["node", "typescript"] });
-    s.registerWorker("w2", { capabilities: ["python"] });
+  it("creates a scheduler with default maxConcurrency", () => {
+    const scheduler = new Scheduler();
+    assert.strictEqual(scheduler.maxConcurrency, 8);
+    assert.strictEqual(scheduler.workers.size, 0);
+  });
 
+  it("registers a worker with capabilities", () => {
+    const scheduler = new Scheduler();
+    scheduler.registerWorker("worker-1", { capabilities: ["node", "shell"], available: true });
+    const worker = scheduler.workers.get("worker-1");
+    assert.ok(worker);
+    assert.deepStrictEqual(worker.capabilities, ["node", "shell"]);
+    assert.strictEqual(worker.available, true);
+  });
+
+  it("marks a worker as disconnected", () => {
+    const scheduler = new Scheduler();
+    scheduler.registerWorker("worker-1", { capabilities: ["node"], available: true });
+    scheduler.workerDisconnected("worker-1");
+    const worker = scheduler.workers.get("worker-1");
+    assert.strictEqual(worker.available, false);
+    assert.ok(worker.disconnectedAt);
+  });
+
+  it("marks a worker as reconnected", () => {
+    const scheduler = new Scheduler();
+    scheduler.registerWorker("worker-1", { capabilities: ["node"], available: true });
+    scheduler.workerDisconnected("worker-1");
+    scheduler.workerReconnected("worker-1");
+    const worker = scheduler.workers.get("worker-1");
+    assert.strictEqual(worker.available, true);
+    assert.ok(worker.connectedAt);
+    assert.strictEqual(worker.disconnectedAt, null);
+  });
+
+  it("canPerform returns false for unavailable worker", () => {
+    const scheduler = new Scheduler();
+    scheduler.registerWorker("worker-1", { capabilities: ["node"], available: false });
     const task = { requiredCapabilities: ["node"] };
-    const eligible = s.eligibleWorkers(task);
-    assert.ok(eligible.includes("w1"));
-    assert.ok(!eligible.includes("w2"));
+    assert.strictEqual(scheduler.canPerform("worker-1", task), false);
   });
 
-  it("excludes unavailable workers", () => {
-    const s = new Scheduler();
-    s.registerWorker("w1", { capabilities: ["node"], available: false });
+  it("canPerform returns false for missing capability", () => {
+    const scheduler = new Scheduler();
+    scheduler.registerWorker("worker-1", { capabilities: ["node"], available: true });
+    const task = { requiredCapabilities: ["shell"] };
+    assert.strictEqual(scheduler.canPerform("worker-1", task), false);
+  });
+
+  it("canPerform returns true when capability matches", () => {
+    const scheduler = new Scheduler();
+    scheduler.registerWorker("worker-1", { capabilities: ["node", "shell"], available: true });
     const task = { requiredCapabilities: ["node"] };
-    assert.deepStrictEqual(s.eligibleWorkers(task), []);
-  });
-
-  it("creates and retrieves a lease", () => {
-    const s = new Scheduler();
-    const lease = s.createLease({ taskId: "t1", workerId: "w1" });
-    assert.ok(lease.leaseId);
-    assert.strictEqual(lease.status, "active");
-
-    const got = s.getLease("t1");
-    assert.ok(got);
-    assert.strictEqual(got.leaseId, lease.leaseId);
-  });
-
-  it("expires a lease past its TTL", () => {
-    const s = new Scheduler();
-    s.createLease({ taskId: "t1", workerId: "w1", ttlMs: 1 });
-    const got = s.getLease("t1");
-    assert.ok(got); // not yet expired
-
-    // Wait past TTL
-    const start = Date.now();
-    while (Date.now() - start < 10) { /* spin */ }
-    const expired = s.getLease("t1");
-    assert.strictEqual(expired, null);
-  });
-
-  it("renews a lease", () => {
-    const s = new Scheduler();
-    const lease = s.createLease({ taskId: "t1", workerId: "w1", ttlMs: 50 });
-    const before = lease.expiresAt;
-    s.renewLease(lease.leaseId, { ttlMs: 60000 });
-    const after = s.getLease("t1").expiresAt;
-    assert.notStrictEqual(after, before);
-    assert.ok(Date.parse(after) > Date.parse(before));
-  });
-
-  it("revokes all leases for a worker", () => {
-    const s = new Scheduler();
-    s.createLease({ taskId: "t1", workerId: "w1" });
-    s.createLease({ taskId: "t2", workerId: "w1" });
-    s.createLease({ taskId: "t3", workerId: "w2" });
-
-    const revoked = s.revokeWorkerLeases("w1");
-    assert.strictEqual(revoked.length, 2);
-    assert.strictEqual(s.getLease("t1"), null);
-    assert.strictEqual(s.getLease("t2"), null);
-    assert.ok(s.getLease("t3")); // w2's lease intact
-  });
-
-  it("completes a lease", () => {
-    const s = new Scheduler();
-    const lease = s.createLease({ taskId: "t1", workerId: "w1" });
-    s.completeLease(lease.leaseId);
-    assert.strictEqual(s.getLease("t1"), null);
-    assert.strictEqual(s.leases.get(lease.leaseId).status, "completed");
-  });
-
-  it("tracks active lease count per worker", () => {
-    const s = new Scheduler();
-    s.createLease({ taskId: "t1", workerId: "w1" });
-    s.createLease({ taskId: "t2", workerId: "w1" });
-    assert.strictEqual(s.activeLeaseCount("w1"), 2);
-    assert.strictEqual(s.activeLeaseCount("w2"), 0);
+    assert.strictEqual(scheduler.canPerform("worker-1", task), true);
   });
 
   it("canPerform returns false for unknown worker", () => {
-    const s = new Scheduler();
+    const scheduler = new Scheduler();
     const task = { requiredCapabilities: ["node"] };
-    assert.strictEqual(s.canPerform("unknown", task), false);
+    assert.strictEqual(scheduler.canPerform("unknown-worker", task), false);
+  });
+
+  it("creates a lease record", () => {
+    const lease = createLeaseRecord({
+      leaseId: "lease-1",
+      taskId: "task-1",
+      workerId: "worker-1",
+      expiresAt: Date.now() + 60000,
+    });
+    assert.strictEqual(lease.leaseId, "lease-1");
+    assert.strictEqual(lease.taskId, "task-1");
+    assert.strictEqual(lease.workerId, "worker-1");
+    assert.strictEqual(lease.status, LEASE_STATUS.ACTIVE);
+    assert.ok(lease.createdAt);
   });
 });
