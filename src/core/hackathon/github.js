@@ -140,6 +140,7 @@ export class GitHubIntegration {
    * @param {{
    *     owner?: any
    *     repo?: any
+   *     private?: boolean
    *     autoInit?: any
    * }} [params]
    */
@@ -170,6 +171,7 @@ export class GitHubIntegration {
       // Repository doesn't exist — create it.
     }
 
+    /** @type {{ full_name?: string; default_branch?: string; html_url?: string }} */
     const created = await this._apiRequest("/user/repos", {
       method: "POST",
       body: {
@@ -229,10 +231,11 @@ export class GitHubIntegration {
     }
 
     // Get the SHA of the base branch.
+    /** @type {{ object?: { sha?: string } }} */
     const ref = await this._apiRequest(
       `/repos/${this.owner}/${this.repo}/git/ref/heads/${baseBranch}`,
     );
-    const baseSha = ref.object.sha;
+    const baseSha = ref.object?.sha;
 
     // Create the integration branch.
     await this._apiRequest(
@@ -273,10 +276,11 @@ export class GitHubIntegration {
     const sourceBranch = baseBranch || this.getIntegrationBranch() || "main";
 
     // Get the SHA of the source branch.
+    /** @type {{ object?: { sha?: string } }} */
     const ref = await this._apiRequest(
       `/repos/${this.owner}/${this.repo}/git/ref/heads/${sourceBranch}`,
     );
-    const sourceSha = ref.object.sha;
+    const sourceSha = ref.object?.sha;
 
     // Create the worker branch.
     await this._apiRequest(
@@ -301,7 +305,8 @@ export class GitHubIntegration {
   /** Get file contents from a branch. */
   /**
    * @param {{
-   *     branch?: any
+   *     path?: string,
+   *     branch?: string
    * }} [params]
    */
   async getFileContents({ path: filePath, branch = "main" } = {}) {
@@ -310,6 +315,7 @@ export class GitHubIntegration {
     }
 
     try {
+      /** @type {{ content?: string; encoding?: string; sha?: string; size?: number }} */
       const result = await this._apiRequest(
         `/repos/${this.owner}/${this.repo}/contents/${encodeURIComponent(filePath)}?ref=${branch}`,
       );
@@ -352,6 +358,7 @@ export class GitHubIntegration {
     };
     if (sha) body.sha = sha;
 
+    /** @type {{ commit?: { sha?: string }; content?: string }} */
     const result = await this._apiRequest(
       `/repos/${this.owner}/${this.repo}/contents/${encodeURIComponent(filePath)}`,
       { method: "PUT", body },
@@ -384,6 +391,7 @@ export class GitHubIntegration {
       return GitHubResult.err(new Error("workerId or head branch required"));
     }
 
+    /** @type {{ number?: number; html_url?: string }} */
     const pr = await this._apiRequest(
       `/repos/${this.owner}/${this.repo}/pulls`,
       {
@@ -435,6 +443,7 @@ export class GitHubIntegration {
     }
 
     try {
+      /** @type {{ type?: string; login?: string }} */
       const user = await this._apiRequest("/user");
       const canCreateRepo = Boolean(user.type === "User" || user.type === "Organization");
 
@@ -582,8 +591,14 @@ export class GitHubIntegration {
       this.listPullRequests({ state: "open" }),
     ]);
 
-    const branches = branchesResult.status === "fulfilled" ? branchesResult.value : [];
-    const prs = prsResult.status === "fulfilled" ? prsResult.value.pullRequests : [];
+    /** @type {any} */
+    const branchesValue = branchesResult.status === "fulfilled" ? branchesResult.value : [];
+    /** @type {{ name?: string }[]} */
+    const branches = branchesValue;
+    /** @type {any} */
+    const prsResultVal = prsResult.status === "fulfilled" ? prsResult.value : undefined;
+    /** @type {{ number?: number }[]} */
+    const prs = prsResultVal?.data?.pullRequests ?? [];
 
     const integrationBranch = this.getIntegrationBranch();
     const integrationExists = branches.some((b) => b.name === integrationBranch);
