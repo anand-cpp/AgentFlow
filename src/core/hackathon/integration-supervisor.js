@@ -204,6 +204,14 @@ export class IntegrationSupervisor {
    *     interfaceContracts?: any
    * }} [params]
    */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     filesOwned?: any
+   *     _dependencies?: any
+   *     interfaceContracts?: any
+   * }} [params]
+   */
   detectConflicts({ workerId, filesOwned = [], _dependencies = [], interfaceContracts = [] } = {}) {
     const conflicts = [];
 
@@ -259,6 +267,13 @@ export class IntegrationSupervisor {
   }
 
   /** Resolve a conflict. */
+  /**
+   * @param {{
+   *     conflictId?: any
+   *     resolution?: any
+   *     resolvedBy?: any
+   * }} [params]
+   */
   /**
    * @param {{
    *     conflictId?: any
@@ -346,6 +361,13 @@ export class IntegrationSupervisor {
    *     reason?: any
    * }} [params]
    */
+  /**
+   * @param {{
+   *     decisionId?: any
+   *     rejectedBy?: any
+   *     reason?: any
+   * }} [params]
+   */
   rejectIntegration({ decisionId, rejectedBy, reason } = {}) {
     const decision = this.decisions.get(decisionId);
     if (!decision) throw new Error(`unknown decision: ${decisionId}`);
@@ -357,6 +379,13 @@ export class IntegrationSupervisor {
   }
 
   /** Block a worker branch from integration. */
+  /**
+   * @param {{
+   *     decisionId?: any
+   *     blockedBy?: any
+   *     reason?: any
+   * }} [params]
+   */
   /**
    * @param {{
    *     decisionId?: any
