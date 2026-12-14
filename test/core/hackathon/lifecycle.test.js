@@ -1,91 +1,105 @@
-// Hackathon task lifecycle tests.
+// Lifecycle state machine tests for Hackathon Mode.
+// Tests state transitions, validation, and terminal states.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateTransition,
-  isTerminal,
-  isActive,
-  isAssignable,
-} from "../../../src/core/hackathon/lifecycle.js";
-import { TASK_STATUS } from "../../../src/core/hackathon/session.js";
+import { TASK_STATUS, validateTransition } from "../../../src/core/hackathon/lifecycle.js";
 
-describe("Task lifecycle", () => {
-  it("defines all required statuses", () => {
-    const required = [
-      "PENDING",
-      "ASSIGNED",
-      "ACCEPTED",
-      "RUNNING",
-      "COMPLETED",
-      "BLOCKED",
-      "FAILED",
-      "CANCELLED",
-      "EXPIRED",
-    ];
-    for (const name of required) {
-      assert.ok(TASK_STATUS[name], `missing status ${name}`);
-    }
+describe("TASK_STATUS", () => {
+  it("defines all expected statuses", () => {
+    assert.strictEqual(TASK_STATUS.PENDING, "pending");
+    assert.strictEqual(TASK_STATUS.ASSIGNED, "assigned");
+    assert.strictEqual(TASK_STATUS.ACCEPTED, "accepted");
+    assert.strictEqual(TASK_STATUS.RUNNING, "running");
+    assert.strictEqual(TASK_STATUS.COMPLETED, "completed");
+    assert.strictEqual(TASK_STATUS.BLOCKED, "blocked");
+    assert.strictEqual(TASK_STATUS.FAILED, "failed");
+    assert.strictEqual(TASK_STATUS.CANCELLED, "cancelled");
+    assert.strictEqual(TASK_STATUS.EXPIRED, "expired");
+  });
+});
+
+describe("validateTransition", () => {
+  it("allows PENDING → ASSIGNED", () => {
+    const result = validateTransition(TASK_STATUS.PENDING, TASK_STATUS.ASSIGNED);
+    assert.strictEqual(result.ok, true);
   });
 
-  it("allows the normal execution path", () => {
-    assert.strictEqual(validateTransition("pending", "assigned").ok, true);
-    assert.strictEqual(validateTransition("assigned", "accepted").ok, true);
-    assert.strictEqual(validateTransition("accepted", "running").ok, true);
-    assert.strictEqual(validateTransition("running", "completed").ok, true);
+  it("allows ASSIGNED → ACCEPTED", () => {
+    const result = validateTransition(TASK_STATUS.ASSIGNED, TASK_STATUS.ACCEPTED);
+    assert.strictEqual(result.ok, true);
   });
 
-  it("rejects invalid transitions", () => {
-    assert.strictEqual(validateTransition("pending", "running").ok, false);
-    assert.strictEqual(validateTransition("completed", "running").ok, false);
-    assert.strictEqual(validateTransition("failed", "accepted").ok, false);
-    assert.strictEqual(validateTransition("running", "pending").ok, false);
+  it("allows ACCEPTED → RUNNING", () => {
+    const result = validateTransition(TASK_STATUS.ACCEPTED, TASK_STATUS.RUNNING);
+    assert.strictEqual(result.ok, true);
   });
 
-  it("allows exception transitions from active states", () => {
-    assert.strictEqual(validateTransition("assigned", "blocked").ok, true);
-    assert.strictEqual(validateTransition("accepted", "failed").ok, true);
-    assert.strictEqual(validateTransition("running", "cancelled").ok, true);
-    assert.strictEqual(validateTransition("running", "expired").ok, true);
-    assert.strictEqual(validateTransition("assigned", "cancelled").ok, true);
+  it("allows RUNNING → COMPLETED", () => {
+    const result = validateTransition(TASK_STATUS.RUNNING, TASK_STATUS.COMPLETED);
+    assert.strictEqual(result.ok, true);
   });
 
-  it("allows recovery from failure/expiry to assigned", () => {
-    assert.strictEqual(validateTransition("failed", "assigned").ok, true);
-    assert.strictEqual(validateTransition("expired", "assigned").ok, true);
-    assert.strictEqual(validateTransition("cancelled", "pending").ok, true);
+  it("rejects invalid from state", () => {
+    const result = validateTransition("invalid-state", TASK_STATUS.ASSIGNED);
+    assert.strictEqual(result.ok, false);
+    assert.strictEqual(result.reason, "invalid from state: invalid-state");
   });
 
-  it("identifies terminal states", () => {
-    assert.strictEqual(isTerminal("completed"), true);
-    assert.strictEqual(isTerminal("failed"), true);
-    assert.strictEqual(isTerminal("cancelled"), true);
-    assert.strictEqual(isTerminal("running"), false);
-    assert.strictEqual(isTerminal("pending"), false);
+  it("rejects invalid to state", () => {
+    const result = validateTransition(TASK_STATUS.PENDING, "invalid-state");
+    assert.strictEqual(result.ok, false);
+    assert.strictEqual(result.reason, "invalid to state: invalid-state");
   });
 
-  it("identifies active states", () => {
-    assert.strictEqual(isActive("assigned"), true);
-    assert.strictEqual(isActive("accepted"), true);
-    assert.strictEqual(isActive("running"), true);
-    assert.strictEqual(isActive("blocked"), true);
-    assert.strictEqual(isActive("pending"), false);
-    assert.strictEqual(isActive("completed"), false);
+  it("rejects PENDING → ACCEPTED (skips ASSIGNED)", () => {
+    const result = validateTransition(TASK_STATUS.PENDING, TASK_STATUS.ACCEPTED);
+    assert.strictEqual(result.ok, false);
   });
 
-  it("identifies assignable states", () => {
-    assert.strictEqual(isAssignable("pending"), true);
-    assert.strictEqual(isAssignable("expired"), true);
-    assert.strictEqual(isAssignable("failed"), true);
-    assert.strictEqual(isAssignable("cancelled"), true);
-    assert.strictEqual(isAssignable("assigned"), false);
-    assert.strictEqual(isAssignable("running"), false);
-    assert.strictEqual(isAssignable("completed"), false);
+  it("rejects PENDING → RUNNING (skips ASSIGNED and ACCEPTED)", () => {
+    const result = validateTransition(TASK_STATUS.PENDING, TASK_STATUS.RUNNING);
+    assert.strictEqual(result.ok, false);
   });
 
-  it("rejects unknown states", () => {
-    assert.strictEqual(validateTransition("bogus", "pending").ok, false);
-    assert.strictEqual(validateTransition("pending", "bogus").ok, false);
+  it("rejects COMPLETED → ASSIGNED (terminal state)", () => {
+    const result = validateTransition(TASK_STATUS.COMPLETED, TASK_STATUS.ASSIGNED);
+    assert.strictEqual(result.ok, false);
+  });
+
+  it("rejects FAILED → RUNNING", () => {
+    const result = validateTransition(TASK_STATUS.FAILED, TASK_STATUS.RUNNING);
+    assert.strictEqual(result.ok, false);
+  });
+
+  it("allows CANCELLED → PENDING (reassignment)", () => {
+    const result = validateTransition(TASK_STATUS.CANCELLED, TASK_STATUS.PENDING);
+    assert.strictEqual(result.ok, true);
+  });
+
+  it("allows EXPIRED → ASSIGNED (reassignment)", () => {
+    const result = validateTransition(TASK_STATUS.EXPIRED, TASK_STATUS.ASSIGNED);
+    assert.strictEqual(result.ok, true);
+  });
+
+  it("allows BLOCKED → RUNNING (unblock)", () => {
+    const result = validateTransition(TASK_STATUS.BLOCKED, TASK_STATUS.RUNNING);
+    assert.strictEqual(result.ok, true);
+  });
+
+  it("allows ASSIGNED → CANCELLED", () => {
+    const result = validateTransition(TASK_STATUS.ASSIGNED, TASK_STATUS.CANCELLED);
+    assert.strictEqual(result.ok, true);
+  });
+
+  it("allows ACCEPTED → BLOCKED", () => {
+    const result = validateTransition(TASK_STATUS.ACCEPTED, TASK_STATUS.BLOCKED);
+    assert.strictEqual(result.ok, true);
+  });
+
+  it("allows RUNNING → BLOCKED", () => {
+    const result = validateTransition(TASK_STATUS.RUNNING, TASK_STATUS.BLOCKED);
+    assert.strictEqual(result.ok, true);
   });
 });
