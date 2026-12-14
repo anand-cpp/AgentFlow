@@ -76,6 +76,14 @@ export function createFinding({
 
 /** Result of one audit stream. */
 export class AuditStreamResult {
+  /**
+   * @param {{
+   *     stream?: any
+   *     findings?: any
+   *     durationMs?: any
+   *     error?: any
+   * }} [params]
+   */
   constructor({ stream, findings = [], durationMs, error } = {}) {
     this.stream = stream;
     this.findings = findings;
@@ -135,6 +143,12 @@ export class AuditRunner {
  * collects findings, deduplicates, and provides a unified report.
  */
 export class AuditCoordinator {
+  /**
+   * @param {{
+   *     maxConcurrency?: any
+   *     eventLog?: any
+   * }} [params]
+   */
   constructor({ maxConcurrency = 3, eventLog = null } = {}) {
     this.maxConcurrency = maxConcurrency;
     this.eventLog = eventLog || null;

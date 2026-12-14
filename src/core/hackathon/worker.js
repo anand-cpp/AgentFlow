@@ -36,6 +36,13 @@ class WorkerResult {
    *     data?: any|null
    * }} [params]
    */
+  /**
+   * @param {{
+   *     ok?: any
+   *     error?: any
+   *     data?: any
+   * }} [params]
+   */
   constructor({ ok, error, data } = {}) {
     this.ok = ok;
     this.error = error;
@@ -129,7 +136,12 @@ export class WorkerRuntime {
     return this._runtime;
   }
 
-  /** Register with the coordinator. */
+  /**
+   * Register with the coordinator.
+   * @param {{
+   *     invitationToken?: string
+   * }} [params]
+   */
   async register({ invitationToken } = {}) {
     if (!invitationToken) {
       return WorkerResult.err(new Error("invitationToken required"));
@@ -226,7 +238,21 @@ export class WorkerRuntime {
     });
   }
 
-  /** Receive a task contract from the coordinator. */
+  /**
+   * Receive a task contract from the coordinator.
+   * @param {{
+   *     task?: any,
+   *     leaseId?: string|null,
+   *     expiresAt?: string|null
+   * }} [params]
+   */
+  /**
+   * @param {{
+   *     task?: any
+   *     leaseId?: any
+   *     expiresAt?: any
+   * }} [params]
+   */
   async receiveTask({ task, leaseId, expiresAt } = {}) {
     if (!task || !task.taskId) {
       return WorkerResult.err(new Error("invalid task contract"));
@@ -260,7 +286,12 @@ export class WorkerRuntime {
     return WorkerResult.ok({ taskId: task.taskId, state: taskState.state });
   }
 
-  /** Accept a dispatched task. */
+  /**
+   * Accept a dispatched task.
+   * @param {{
+   *     taskId?: string
+   * }} [params]
+   */
   async acceptTask({ taskId } = {}) {
     if (!this._registered) {
       return WorkerResult.err(new Error("worker not registered"));
@@ -310,7 +341,12 @@ export class WorkerRuntime {
     return WorkerResult.ok({ taskId, state: taskState.state });
   }
 
-  /** Start executing an accepted task. */
+  /**
+   * Start executing an accepted task.
+   * @param {{
+   *     taskId?: string
+   * }} [params]
+   */
   async startTask({ taskId } = {}) {
     if (!this._registered) {
       return WorkerResult.err(new Error("worker not registered"));
@@ -360,7 +396,12 @@ export class WorkerRuntime {
     return WorkerResult.ok({ taskId, state: taskState.state });
   }
 
-  /** Execute a task through the local AgentRuntime. */
+  /**
+   * Execute a task through the local AgentRuntime.
+   * @param {{
+   *     taskId?: string
+   * }} [params]
+   */
   async executeTask({ taskId } = {}) {
     if (!this._registered) {
       return WorkerResult.err(new Error("worker not registered"));
@@ -469,7 +510,21 @@ export class WorkerRuntime {
     }
   }
 
-  /** Report progress on a running task. */
+  /**
+   * Report progress on a running task.
+   * @param {{
+   *     taskId?: string,
+   *     progress?: number,
+   *     evidence?: any[]
+   * }} [params]
+   */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     progress?: any
+   *     evidence?: any
+   * }} [params]
+   */
   async reportProgress({ taskId, progress, evidence = [] } = {}) {
     if (progress === undefined || progress === null) {
       return WorkerResult.err(new Error("progress required"));
@@ -513,7 +568,13 @@ export class WorkerRuntime {
     return WorkerResult.ok({ taskId, progress: taskState.progress });
   }
 
-  /** Report a blocker on a task. */
+  /**
+   * Report a blocker on a task.
+   * @param {{
+   *     taskId?: string,
+   *     reason?: string
+   * }} [params]
+   */
   async reportBlocked({ taskId, reason } = {}) {
     const taskState = this._tasks.get(taskId);
     if (!taskState) {
@@ -547,7 +608,12 @@ export class WorkerRuntime {
     return WorkerResult.ok({ taskId, state: taskState.state });
   }
 
-  /** Renew the lease on the current task. */
+  /**
+   * Renew the lease on the current task.
+   * @param {{
+   *     taskId?: string
+   * }} [params]
+   */
   async renewLease({ taskId } = {}) {
     if (this.coordinator) {
       return this.coordinator.renewLease({ taskId, workerId: this.workerId });

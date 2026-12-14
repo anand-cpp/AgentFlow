@@ -7,6 +7,13 @@ import { createLeaseRecord, LEASE_STATUS } from "./session.js";
 
 /** Schedule tasks to workers respecting capabilities, availability, and leases. */
 export class Scheduler {
+  /**
+   * @param {{
+   *     workers?: any
+   *     taskGraph?: any
+   *     maxConcurrency?: any
+   * }} [params]
+   */
   constructor({ workers = new Map(), taskGraph = null, maxConcurrency = 8 } = {}) {
     this.workers = workers; // workerId -> WorkerRecord
     this.taskGraph = taskGraph;
@@ -72,6 +79,13 @@ export class Scheduler {
   }
 
   /** Create a lease for a task assigned to a worker. */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     workerId?: any
+   *     ttlMs?: any
+   * }} [params]
+   */
   createLease({ taskId, workerId, ttlMs = 10 * 60 * 1000 } = {}) {
     if (!taskId || !workerId) throw new Error("lease requires taskId and workerId");
     const leaseId = `lease-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;

@@ -103,6 +103,12 @@ export class DeviceRegistry {
   }
 
   /** Approve a device. Requires explicit Admin approval. */
+  /**
+   * @param {{
+   *     deviceId?: any
+   *     approvedBy?: any
+   * }} [params]
+   */
   approveDevice({ deviceId, approvedBy } = {}) {
     if (!deviceId) throw new Error("deviceId required");
     if (!approvedBy) throw new Error("approvedBy required");
@@ -130,6 +136,13 @@ export class DeviceRegistry {
   }
 
   /** Reject a device. */
+  /**
+   * @param {{
+   *     deviceId?: any
+   *     rejectedBy?: any
+   *     reason?: any
+   * }} [params]
+   */
   rejectDevice({ deviceId, rejectedBy, reason } = {}) {
     if (!deviceId) throw new Error("deviceId required");
     if (!rejectedBy) throw new Error("rejectedBy required");
@@ -158,6 +171,13 @@ export class DeviceRegistry {
   }
 
   /** Revoke a device (immediate isolation). */
+  /**
+   * @param {{
+   *     deviceId?: any
+   *     revokedBy?: any
+   *     reason?: any
+   * }} [params]
+   */
   revokeDevice({ deviceId, revokedBy, reason } = {}) {
     if (!deviceId) throw new Error("deviceId required");
     if (!revokedBy) throw new Error("revokedBy required");

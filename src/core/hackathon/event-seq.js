@@ -13,6 +13,11 @@ export const EVENT_SEQ_VERSION = 1;
 
 /** Per-session sequence tracker. */
 export class EventSequence {
+  /**
+   * @param {{
+   *     sessionId?: any
+   * }} [params]
+   */
   constructor({ sessionId } = {}) {
     if (!sessionId) throw new Error("sessionId required");
     this.sessionId = sessionId;

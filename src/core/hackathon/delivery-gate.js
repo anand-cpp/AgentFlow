@@ -14,6 +14,12 @@ import { redactVerified } from "../redact.js";
 
 /** Delivery gate status for a Hackathon session. */
 export class HackathonDeliveryGate {
+  /**
+   * @param {{
+   *     orchestrator?: any
+   *     sessionId?: any
+   * }} [params]
+   */
   constructor({ orchestrator, sessionId } = {}) {
     if (!orchestrator) throw new Error("orchestrator required");
     if (!sessionId) throw new Error("sessionId required");
@@ -27,6 +33,12 @@ export class HackathonDeliveryGate {
    * Returns { eligible, status, reasons, summary, coverage }.
    * eligible is false when security scans are incomplete or findings are
    * unresolved — integration and promotion are blocked.
+   */
+  /**
+   * @param {{
+   *     profile?: any
+   *     strict?: any
+   * }} [params]
    */
   async evaluate({ profile = SCAN_PROFILES.STANDARD, strict = true } = {}) {
     const gate = this.orchestrator.evaluateDeliveryGate({

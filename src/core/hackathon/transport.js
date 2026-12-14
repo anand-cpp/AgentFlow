@@ -25,6 +25,12 @@ export const TRANSPORT_STATE = {
 /** Base transport class. Follows the MCP transport convention: connect/send/close
  *  with on/emit event listeners. Subclasses implement the actual wire protocol. */
 export class HackathonTransport {
+  /**
+   * @param {{
+   *     sessionId?: any
+   *     workerId?: any
+   * }} [params]
+   */
   constructor({ sessionId, workerId } = {}) {
     this.sessionId = sessionId;
     this.workerId = workerId;
@@ -99,6 +105,13 @@ export default {
  * local-process only.
  */
 class LocalTransport extends HackathonTransport {
+  /**
+   * @param {{
+   *     bus?: any
+   *     sessionId?: any
+   *     workerId?: any
+   * }} [params]
+   */
   constructor({ bus, sessionId, workerId } = {}) {
     super({ sessionId, workerId });
     if (!bus) throw new Error("LocalTransport requires a bus");

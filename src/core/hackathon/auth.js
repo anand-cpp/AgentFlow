@@ -93,6 +93,11 @@ export function createNonce() {
  * Expired nonces are garbage-collected on check.
  */
 export class NonceTracker {
+  /**
+   * @param {{
+   *     ttlMs?: any
+   * }} [params]
+   */
   constructor({ ttlMs = NONCE_TTL_MS } = {}) {
     this.ttlMs = ttlMs;
     this._nonces = new Map(); // nonce -> expiry timestamp

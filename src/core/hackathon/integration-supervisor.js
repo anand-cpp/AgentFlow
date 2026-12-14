@@ -125,6 +125,12 @@ export function createIntegrationDecision({
  * integration decisions.
  */
 export class IntegrationSupervisor {
+  /**
+   * @param {{
+   *     coordinator?: any
+   *     eventLog?: any
+   * }} [params]
+   */
   constructor({ coordinator = null, eventLog = null } = {}) {
     this.coordinator = coordinator || null;
     this.eventLog = eventLog || null;
@@ -147,6 +153,12 @@ export class IntegrationSupervisor {
   }
 
   /** Approve a contract. */
+  /**
+   * @param {{
+   *     contractId?: any
+   *     approvedBy?: any
+   * }} [params]
+   */
   approveContract({ contractId, approvedBy } = {}) {
     const c = this.contracts.get(contractId);
     if (!c) throw new Error(`unknown contract: ${contractId}`);
@@ -175,6 +187,14 @@ export class IntegrationSupervisor {
    *   - Duplicate implementations (two workers owning same files)
    *   - Interface mismatches (worker's contracts don't match approved)
    *   - Dependency conflicts (conflicting version requirements)
+   */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     filesOwned?: any
+   *     _dependencies?: any
+   *     interfaceContracts?: any
+   * }} [params]
    */
   detectConflicts({ workerId, filesOwned = [], _dependencies = [], interfaceContracts = [] } = {}) {
     const conflicts = [];
@@ -231,6 +251,13 @@ export class IntegrationSupervisor {
   }
 
   /** Resolve a conflict. */
+  /**
+   * @param {{
+   *     conflictId?: any
+   *     resolution?: any
+   *     resolvedBy?: any
+   * }} [params]
+   */
   resolveConflict({ conflictId, resolution, resolvedBy } = {}) {
     const conflict = this.conflicts.get(conflictId);
     if (!conflict) throw new Error(`unknown conflict: ${conflictId}`);
@@ -273,6 +300,12 @@ export class IntegrationSupervisor {
   }
 
   /** Approve a worker branch for integration. */
+  /**
+   * @param {{
+   *     decisionId?: any
+   *     approvedBy?: any
+   * }} [params]
+   */
   approveIntegration({ decisionId, approvedBy } = {}) {
     const decision = this.decisions.get(decisionId);
     if (!decision) throw new Error(`unknown decision: ${decisionId}`);
@@ -284,6 +317,13 @@ export class IntegrationSupervisor {
   }
 
   /** Reject a worker branch from integration. */
+  /**
+   * @param {{
+   *     decisionId?: any
+   *     rejectedBy?: any
+   *     reason?: any
+   * }} [params]
+   */
   rejectIntegration({ decisionId, rejectedBy, reason } = {}) {
     const decision = this.decisions.get(decisionId);
     if (!decision) throw new Error(`unknown decision: ${decisionId}`);
@@ -295,6 +335,13 @@ export class IntegrationSupervisor {
   }
 
   /** Block a worker branch from integration. */
+  /**
+   * @param {{
+   *     decisionId?: any
+   *     blockedBy?: any
+   *     reason?: any
+   * }} [params]
+   */
   blockIntegration({ decisionId, blockedBy, reason } = {}) {
     const decision = this.decisions.get(decisionId);
     if (!decision) throw new Error(`unknown decision: ${decisionId}`);

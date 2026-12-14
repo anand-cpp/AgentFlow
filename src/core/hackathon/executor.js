@@ -28,6 +28,13 @@ const DEFAULT_LEASE_CHECK_INTERVAL_MS = 5000; // lease expiry check
 
 /** Result of an executor operation. */
 class ExecutorResult {
+  /**
+   * @param {{
+   *     ok?: any
+   *     error?: any
+   *     data?: any
+   * }} [params]
+   */
   constructor({ ok, error, data } = {}) {
     this.ok = ok;
     this.error = error;
@@ -211,6 +218,14 @@ export class SessionExecutor {
   }
 
   /** Process a task completion event from a worker. */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     workerId?: any
+   *     evidence?: any
+   *     testResults?: any
+   * }} [params]
+   */
   async onTaskCompleted({ taskId, workerId, evidence, testResults } = {}) {
     if (!this.coordinator) {
       return ExecutorResult.err(new Error("no coordinator"));
@@ -247,6 +262,14 @@ export class SessionExecutor {
   }
 
   /** Process a task failure event from a worker. */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     workerId?: any
+   *     error?: any
+   *     evidence?: any
+   * }} [params]
+   */
   async onTaskFailed({ taskId, workerId, error, evidence = [] } = {}) {
     if (!this.coordinator) {
       return ExecutorResult.err(new Error("no coordinator"));
@@ -272,6 +295,11 @@ export class SessionExecutor {
   }
 
   /** Process a worker disconnection. */
+  /**
+   * @param {{
+   *     workerId?: any
+   * }} [params]
+   */
   onWorkerDisconnected({ workerId } = {}) {
     if (!this.coordinator) return;
     this.coordinator.workerDisconnected({ workerId });
@@ -301,6 +329,12 @@ export class SessionExecutor {
   }
 
   /** Process a worker reconnection. */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     capabilities?: any
+   * }} [params]
+   */
   onWorkerReconnected({ workerId, capabilities = [] } = {}) {
     if (!this.coordinator) return;
     this.coordinator.workerReconnected({ workerId, capabilities });

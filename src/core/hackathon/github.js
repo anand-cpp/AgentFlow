@@ -21,7 +21,14 @@ const GITHUB_API_BASE = "https://api.github.com";
 
 /** Result of a GitHub operation. */
 export class GitHubResult {
-  constructor({ ok, error, data } = {}) {
+  /**
+   * @param {{
+   *     ok?: boolean,
+   *     error?: Error|null,
+   *     data?: any|null
+   * }} [params]
+   */
+  constructor({ ok = false, error = null, data = null } = {}) {
     this.ok = ok;
     this.error = error;
     this.data = data;
@@ -107,9 +114,10 @@ export class GitHubIntegration {
         : await response.text();
 
       if (!response.ok) {
-        throw new Error(
-          `GitHub API ${response.status}: ${body.message || JSON.stringify(body).slice(0, 200)}`,
-        );
+        /** @type {{ message?: string }} */
+        const bodyTyped = body;
+        const msg = bodyTyped?.message || JSON.stringify(body).slice(0, 200);
+        throw new Error(`GitHub API ${response.status}: ${msg}`);
       }
 
       return body;
@@ -128,6 +136,13 @@ export class GitHubIntegration {
    *     autoInit?: boolean
    * }} [params]
    */
+  /**
+   * @param {{
+   *     owner?: any
+   *     repo?: any
+   *     autoInit?: any
+   * }} [params]
+   */
   async initializeRepository({ owner, repo, private: isPrivate = true, autoInit = true } = {}) {
     if (!this.token) {
       return GitHubResult.err(new Error("GitHub token required for repository creation"));
@@ -141,6 +156,7 @@ export class GitHubIntegration {
 
     // Check if repository already exists.
     try {
+      /** @type {{ full_name?: string; default_branch?: string; html_url?: string }} */
       const existing = await this._apiRequest(`/repos/${targetOwner}/${targetRepo}`);
       this.owner = targetOwner;
       this.repo = targetRepo;
@@ -197,6 +213,11 @@ export class GitHubIntegration {
   }
 
   /** Create the integration branch from main. Requires write access. */
+  /**
+   * @param {{
+   *     baseBranch?: any
+   * }} [params]
+   */
   async createIntegrationBranch({ baseBranch = "main" } = {}) {
     if (!this.isConfigured) {
       return GitHubResult.err(new Error("GitHub not configured"));
@@ -233,6 +254,12 @@ export class GitHubIntegration {
   }
 
   /** Create a worker branch from the integration branch. */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     baseBranch?: any
+   * }} [params]
+   */
   async createWorkerBranch({ workerId, baseBranch = null } = {}) {
     if (!this.isConfigured) {
       return GitHubResult.err(new Error("GitHub not configured"));
@@ -272,6 +299,11 @@ export class GitHubIntegration {
   }
 
   /** Get file contents from a branch. */
+  /**
+   * @param {{
+   *     branch?: any
+   * }} [params]
+   */
   async getFileContents({ path: filePath, branch = "main" } = {}) {
     if (!this.isConfigured) {
       return GitHubResult.err(new Error("GitHub not configured"));
@@ -293,6 +325,16 @@ export class GitHubIntegration {
   }
 
   /** Create or update a file on a worker branch. */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     filePath?: any
+   *     content?: any
+   *     message?: any
+   *     branch?: any
+   *     sha?: any
+   * }} [params]
+   */
   async upsertFile({ workerId, filePath, content, message, branch = null, sha = null } = {}) {
     if (!this.isConfigured) {
       return GitHubResult.err(new Error("GitHub not configured"));
@@ -322,6 +364,15 @@ export class GitHubIntegration {
   }
 
   /** Create a pull request from a worker branch to the integration branch. */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     title?: any
+   *     body?: any
+   *     head?: any
+   *     base?: any
+   * }} [params]
+   */
   async createPullRequest({ workerId, title, body, head = null, base = null } = {}) {
     if (!this.isConfigured) {
       return GitHubResult.err(new Error("GitHub not configured"));
@@ -355,6 +406,11 @@ export class GitHubIntegration {
   }
 
   /** List pull requests for the integration branch. */
+  /**
+   * @param {{
+   *     state?: any
+   * }} [params]
+   */
   async listPullRequests({ state = "open" } = {}) {
     if (!this.isConfigured) {
       return GitHubResult.err(new Error("GitHub not configured"));
@@ -410,6 +466,12 @@ export class GitHubIntegration {
   }
 
   /** Clone a repository locally for isolated worker worktree. */
+  /**
+   * @param {{
+   *     localPath?: any
+   *     branch?: any
+   * }} [params]
+   */
   async cloneLocally({ localPath, branch = "main" } = {}) {
     if (!this.isConfigured) {
       return GitHubResult.err(new Error("GitHub not configured"));
@@ -426,6 +488,13 @@ export class GitHubIntegration {
   }
 
   /** Create an isolated worktree for a worker. */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     worktreePath?: any
+   *     branch?: any
+   * }} [params]
+   */
   async createWorktree({ workerId, worktreePath, branch = null } = {}) {
     if (!this._localRepo) {
       return GitHubResult.err(new Error("no local repository — clone first"));
@@ -447,6 +516,13 @@ export class GitHubIntegration {
   }
 
   /** Commit changes in a worker worktree. */
+  /**
+   * @param {{
+   *     worktreePath?: any
+   *     files?: any
+   *     message?: any
+   * }} [params]
+   */
   async commitInWorktree({ worktreePath, files, message } = {}) {
     if (!this._localRepo) {
       return GitHubResult.err(new Error("no local repository"));
@@ -470,6 +546,13 @@ export class GitHubIntegration {
   }
 
   /** Push a worker branch to GitHub. */
+  /**
+   * @param {{
+   *     worktreePath?: any
+   *     branch?: any
+   *     workerId?: any
+   * }} [params]
+   */
   async pushBranch({ worktreePath, branch = null, workerId = null } = {}) {
     if (!this._localRepo) {
       return GitHubResult.err(new Error("no local repository"));

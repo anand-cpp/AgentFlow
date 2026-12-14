@@ -17,6 +17,16 @@ import process from "node:process";
 
 /** Result of one pre-flight check. */
 export class CheckResult {
+  /**
+   * @param {{
+   *     name?: any
+   *     status?: any
+   *     value?: any
+   *     detail?: any
+   *     error?: any
+   *     critical?: any
+   * }} [params]
+   */
   constructor({ name, status, value, detail, error, critical } = {}) {
     this.name = name;
     this.status = status; // "pass" | "fail" | "warn" | "skip"
@@ -30,6 +40,12 @@ export class CheckResult {
 
 /** Aggregate capability report for one device. */
 export class CapabilityReport {
+  /**
+   * @param {{
+   *     deviceId?: any
+   *     sessionId?: any
+   * }} [params]
+   */
   constructor({ deviceId, sessionId } = {}) {
     this.deviceId = deviceId;
     this.sessionId = sessionId;

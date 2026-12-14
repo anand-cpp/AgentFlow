@@ -428,6 +428,14 @@ export class CoordinatorRuntime {
    *     transport?: any
    * }} [params]
    */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     token?: any
+   *     capabilities?: any
+   *     transport?: any
+   * }} [params]
+   */
   async registerWorker({ workerId, token, capabilities = [], transport = null } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -588,6 +596,13 @@ export class CoordinatorRuntime {
    *     transport?: any
    * }} [params]
    */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     capabilities?: any
+   *     transport?: any
+   * }} [params]
+   */
   async workerReconnected({ workerId, capabilities = [], transport = null } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -721,6 +736,13 @@ export class CoordinatorRuntime {
    *     reason?: any
    * }} [params]
    */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     rejectedBy?: any
+   *     reason?: any
+   * }} [params]
+   */
   rejectDevice({ workerId, rejectedBy, reason } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -763,6 +785,13 @@ export class CoordinatorRuntime {
    * @param {{
    *     workerId?: any,
    *     revokedBy?: any,
+   *     reason?: any
+   * }} [params]
+   */
+  /**
+   * @param {{
+   *     workerId?: any
+   *     revokedBy?: any
    *     reason?: any
    * }} [params]
    */
@@ -1130,6 +1159,14 @@ export class CoordinatorRuntime {
    *     evidence?: any
    * }} [params]
    */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     workerId?: any
+   *     progress?: any
+   *     evidence?: any
+   * }} [params]
+   */
   async taskProgress({ taskId, workerId, progress, evidence = [] } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -1188,6 +1225,14 @@ export class CoordinatorRuntime {
    *     taskId?: any,
    *     workerId?: any,
    *     evidence?: any,
+   *     testResults?: any
+   * }} [params]
+   */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     workerId?: any
+   *     evidence?: any
    *     testResults?: any
    * }} [params]
    */
@@ -1264,6 +1309,14 @@ export class CoordinatorRuntime {
   }
 
   /** Worker reports task failure. */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     workerId?: any
+   *     error?: any
+   *     evidence?: any
+   * }} [params]
+   */
   async failTask({ taskId, workerId, error, evidence = [] } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -1319,6 +1372,12 @@ export class CoordinatorRuntime {
   }
 
   /** Cancel a task. Releases the lease and makes the task reassignable. */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     workerId?: any
+   * }} [params]
+   */
   async cancelTask({ taskId, workerId = null } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
@@ -1366,6 +1425,12 @@ export class CoordinatorRuntime {
   }
 
   /** Renew a task lease. Validates worker ownership. */
+  /**
+   * @param {{
+   *     taskId?: any
+   *     workerId?: any
+   * }} [params]
+   */
   async renewLease({ taskId, workerId } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));

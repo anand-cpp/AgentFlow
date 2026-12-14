@@ -8,6 +8,12 @@ import { SESSION_STATUS } from "./session.js";
 
 /** SessionControl — pause/resume lifecycle for a Hackathon session. */
 export class SessionControl {
+  /**
+   * @param {{
+   *     coordinator?: any
+   *     executor?: any
+   * }} [params]
+   */
   constructor({ coordinator = null, executor = null } = {}) {
     this.coordinator = coordinator || null;
     this.executor = executor || null;
