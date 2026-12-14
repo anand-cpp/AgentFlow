@@ -124,17 +124,18 @@ export function validateEvent(event) {
   return true;
 }
 
-/** Create a new event with validation. */
 /**
  * Create a new event with validation.
- * @param {string} sessionId - session id
- * @param {string|null} [workerId] - worker id
- * @param {string|null} [taskId] - task id
- * @param {number} [sequence=0] - event sequence number
- * @param {string} type - event type
- * @param {Object} [payload] - event payload
- * @returns {HackathonEvent} validated event
- */
+ * @param {{
+   *   sessionId: string,
+   *   workerId?: string|null,
+   *   taskId?: string|null,
+   *   sequence?: number,
+   *   type: string,
+   *   payload?: Object
+   * }} [params]
+   * @returns {HackathonEvent} validated event
+   */
 export function createEvent({ sessionId, workerId = null, taskId = null, sequence = 0, type, payload = {} } = {}) {
   const event = new HackathonEvent({ sessionId, workerId, taskId, sequence, type, payload });
   validateEvent(event);

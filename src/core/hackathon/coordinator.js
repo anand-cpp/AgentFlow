@@ -412,7 +412,7 @@ export class CoordinatorRuntime {
   }
 
   /** Register an authenticated worker. Validates the invitation token. */
-  async   /**
+  /**
    * @param {{
    *     workerId?: any,
    *     token?: any,
@@ -428,7 +428,7 @@ export class CoordinatorRuntime {
    *     transport?: any
    * }} [params]
    */
-  registerWorker({ workerId, token, capabilities = [], transport = null } = {}) {
+  async registerWorker({ workerId, token, capabilities = [], transport = null } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -581,21 +581,14 @@ export class CoordinatorRuntime {
   }
 
   /** Mark a worker as reconnected. Reconcile state and resume heartbeat monitoring. */
-  async   /**
+  /**
    * @param {{
    *     workerId?: any,
    *     capabilities?: any,
    *     transport?: any
    * }} [params]
    */
-    /**
-   * @param {{
-   *     workerId?: any,
-   *     capabilities?: any,
-   *     transport?: any
-   * }} [params]
-   */
-  workerReconnected({ workerId, capabilities = [], transport = null } = {}) {
+  async workerReconnected({ workerId, capabilities = [], transport = null } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -884,7 +877,7 @@ export class CoordinatorRuntime {
    * Validates: contract exists, worker is registered and connected,
    * capabilities match, dependencies are satisfied, lease can be acquired.
    */
-  async   /**
+  /**
    * @param {{
    *     taskId?: any,
    *     workerId?: any
@@ -896,7 +889,7 @@ export class CoordinatorRuntime {
    *     workerId?: any
    * }} [params]
    */
-  dispatchTask({ taskId, workerId } = {}) {
+  async dispatchTask({ taskId, workerId } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -1002,7 +995,7 @@ export class CoordinatorRuntime {
   }
 
   /** Worker accepts a dispatched task. Validates ownership and lease. */
-  async   /**
+  /**
    * @param {{
    *     taskId?: any,
    *     workerId?: any
@@ -1014,7 +1007,7 @@ export class CoordinatorRuntime {
    *     workerId?: any
    * }} [params]
    */
-  acceptTask({ taskId, workerId } = {}) {
+  async acceptTask({ taskId, workerId } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -1062,7 +1055,7 @@ export class CoordinatorRuntime {
   }
 
   /** Worker reports task started. Validates ownership and lease. */
-  async   /**
+  /**
    * @param {{
    *     taskId?: any,
    *     workerId?: any
@@ -1074,7 +1067,7 @@ export class CoordinatorRuntime {
    *     workerId?: any
    * }} [params]
    */
-  taskStarted({ taskId, workerId } = {}) {
+  async taskStarted({ taskId, workerId } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -1121,7 +1114,7 @@ export class CoordinatorRuntime {
   }
 
   /** Worker reports progress on a task. */
-  async   /**
+  /**
    * @param {{
    *     taskId?: any,
    *     workerId?: any,
@@ -1137,7 +1130,7 @@ export class CoordinatorRuntime {
    *     evidence?: any
    * }} [params]
    */
-  taskProgress({ taskId, workerId, progress, evidence = [] } = {}) {
+  async taskProgress({ taskId, workerId, progress, evidence = [] } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
@@ -1182,7 +1175,7 @@ export class CoordinatorRuntime {
    * treated as independently verified — it is marked COMPLETED pending
    * supervisor verification (Phase 3).
    */
-  async   /**
+  /**
    * @param {{
    *     taskId?: any,
    *     workerId?: any,
@@ -1198,7 +1191,7 @@ export class CoordinatorRuntime {
    *     testResults?: any
    * }} [params]
    */
-  completeTask({ taskId, workerId, evidence = [], testResults = [] } = {}) {
+  async completeTask({ taskId, workerId, evidence = [], testResults = [] } = {}) {
     if (!this.session) {
       return CoordinatorResult.err(new Error("no active session"));
     }
